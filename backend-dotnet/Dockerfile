@@ -33,6 +33,7 @@ WORKDIR /app
 # Dependencias nativas para QuestPDF y globalización
 RUN apk add --no-cache \
     icu-libs \
+    icu-data-full \
     fontconfig \
     freetype \
     harfbuzz \
