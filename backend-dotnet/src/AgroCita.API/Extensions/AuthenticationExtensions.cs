@@ -27,6 +27,13 @@ public static class AuthenticationExtensions
                 "La configuración JWT está incompleta o es inválida.");
         }
 
+        if (!jwtSettings.ClaveSuficiente)
+        {
+            throw new InvalidOperationException(
+                $"JwtSettings:SecretKey debe tener al menos {JwtSettings.LongitudMinimaClave} caracteres; " +
+                "con una clave más corta no se pueden firmar los tokens y el login falla.");
+        }
+
         services.Configure<JwtSettings>(
             configuration.GetSection(JwtSettings.SectionName));
 
