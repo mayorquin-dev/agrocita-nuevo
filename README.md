@@ -118,7 +118,7 @@ y de forma manual desde la pestaña **Actions**. El flujo tiene cuatro trabajos:
 | Backend (.NET) | `dotnet restore`, compilación en Release y `dotnet test` (los resultados quedan como artefacto) |
 | Frontend (React) | `npm ci`, `npm run lint` y `npm run build` (verificación de tipos y compilación) |
 | Imágenes Docker | `docker compose build` de la API y el frontend; corre solo si los dos anteriores pasan |
-| Desplegar a producción | Solo en push a `main` y si los tres anteriores pasan: despliega la API en Render y el frontend en Vercel |
+| Desplegar a producción | En push a `main` o al lanzarlo a mano desde Actions, si los tres anteriores pasan: despliega la API en Render y el frontend en Vercel |
 
 Si un trabajo falla, el commit o el pull request aparece con una ✗ roja, GitHub muestra en qué paso falló
 y producción no se actualiza.
