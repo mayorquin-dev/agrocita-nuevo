@@ -32,7 +32,25 @@ El backend sigue los principios de Clean Architecture:
 
 El backend se encuentra en `backend-dotnet/`.
 
-La documentación del proyecto y el modelo entidad-relación están en `backend-dotnet/doc/`.
+Documentación:
+
+| Archivo | Contenido |
+|---|---|
+| `backend-dotnet/doc/AgroCita_completo_final.docx` | Definición del servicio, backlog, arquitectura, modelo de datos y contrato de la API |
+| `backend-dotnet/doc/Pitch_AgroCita_final.docx` | Pitch del proyecto |
+| `docs/CONTRATO_API.md` | Contrato completo de la API: los 62 endpoints originales y las ampliaciones, con sus DTOs |
+| `docs/AgroCita_ERD.png`, `.pdf` y `.dbml` | Modelo entidad-relación generado desde el esquema real de PostgreSQL (el `.dbml` se abre en dbdiagram.io) |
+| `docs/DOCKER_LOCAL.md` | Cómo levantar todo con Docker |
+| `docs/DESPLIEGUE.md` | Despliegue en Neon, Render y Vercel |
+
+Si cambia el modelo, el ERD se regenera desde una base migrada (requiere Graphviz):
+
+```bash
+psql -d agrocita -tA -f docs/herramientas/esquema_erd.sql > esquema.json
+python3 docs/herramientas/generar_erd.py esquema.json docs/AgroCita_ERD
+dot -Tpng -Gdpi=110 docs/AgroCita_ERD.dot -o docs/AgroCita_ERD.png
+dot -Tpdf docs/AgroCita_ERD.dot -o docs/AgroCita_ERD.pdf
+```
 
 ## Cómo ejecutar AgroCita con Docker
 

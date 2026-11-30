@@ -1,0 +1,515 @@
+// AgroCita: modelo de datos generado desde el esquema real de PostgreSQL (EF Core Code-First).
+// Se puede abrir en https://dbdiagram.io (Import > DBML).
+
+Project AgroCita {
+  database_type: 'PostgreSQL'
+  Note: 'SaaS B2B multiempresa. Toda tabla transaccional lleva EmpresaId para el filtro global por organización.'
+}
+
+Table "Plan" {
+  "Id" integer [pk, increment]
+  "Nombre" varchar(60) [not null, unique]
+  "Descripcion" varchar(250)
+  "PrecioMensual" numeric(10,2) [not null]
+  "MaxTecnicos" integer
+  "MaxProductores" integer
+  "Activo" boolean [not null]
+
+  Note: 'Planes de suscripción con precio y límites de técnicos y productores'
+}
+
+Table "Empresa" {
+  "Id" integer [pk, increment]
+  "CodigoInvitacion" varchar(12) [not null, unique]
+  "Activa" boolean [not null]
+  "Direccion" varchar(250)
+  "Email" varchar(120) [not null]
+  "FechaRegistro" timestamptz [not null]
+  "Nombre" varchar(150) [not null]
+  "RTN" varchar(14) [not null, unique]
+  "Telefono" varchar(20) [not null]
+  "LogoArchivo" varchar(200)
+  "LogoContentType" varchar(50)
+
+  Note: 'Organización cliente (tenant) con su código de invitación de 12 caracteres'
+}
+
+Table "Suscripcion" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "PlanId" integer [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date
+  "Estado" varchar(20) [not null]
+
+  Note: 'Plan asignado a cada organización y su estado (Activa, Vencida, Suspendida, Cancelada)'
+}
+
+Table "Rol" {
+  "Id" integer [pk, increment]
+  "Nombre" varchar(30) [not null, unique]
+
+  Note: 'SuperAdmin, AdminEmpresa, Tecnico y Productor'
+}
+
+Table "Usuario" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer
+  "Email" varchar(120) [not null, unique]
+  "PasswordHash" varchar(255) [not null]
+  "Activo" boolean [not null]
+  "Apellido" varchar(100) [not null]
+  "FechaCreacion" timestamptz [not null]
+  "Nombre" varchar(100) [not null]
+  "RolId" integer [not null]
+
+  Note: 'Cuenta de acceso; EmpresaId es nulo solo para el SuperAdmin'
+}
+
+Table "Productor" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "UsuarioId" integer [not null, unique]
+  "DNI" varchar(13) [not null]
+  "Telefono" varchar(20) [not null]
+  "Direccion" varchar(250)
+
+  indexes {
+    ("EmpresaId", "DNI") [unique]
+  }
+
+  Note: 'Perfil del productor, vinculado a una sola organización'
+}
+
+Table "Tecnico" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "UsuarioId" integer [not null, unique]
+  "Especialidad" varchar(100)
+  "Telefono" varchar(20) [not null]
+  "Activo" boolean [not null]
+
+  Note: 'Perfil del técnico o agrónomo'
+}
+
+Table "Finca" {
+  "Id" integer [pk, increment]
+  "ProductorId" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Departamento" varchar(60) [not null]
+  "Municipio" varchar(60) [not null]
+  "Ubicacion" varchar(250) [not null]
+  "AreaManzanas" numeric(10,2)
+  "Descripcion" varchar(500)
+  "EmpresaId" integer [not null]
+
+  indexes {
+    ("ProductorId", "Nombre") [unique]
+  }
+
+  Note: 'Fincas de cada productor'
+}
+
+Table "TipoCultivo" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "Nombre" varchar(60) [not null]
+
+  indexes {
+    ("EmpresaId", "Nombre") [unique]
+  }
+
+  Note: 'Catálogo de tipos de cultivo de la organización'
+}
+
+Table "Cultivo" {
+  "Id" integer [pk, increment]
+  "FincaId" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Activo" boolean [not null]
+  "AreaSembrada" numeric(10,2)
+  "EmpresaId" integer [not null]
+  "FechaSiembra" date
+  "TipoCultivoId" integer [not null]
+  "Variedad" varchar(60)
+
+  Note: 'Cultivos o lotes de cada finca'
+}
+
+Table "Solicitud" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "FincaId" integer [not null]
+  "FechaDeseada" date [not null]
+  "Motivo" varchar(500) [not null]
+  "Estado" varchar(20) [not null]
+  "FechaCreacion" timestamptz [not null]
+  "ComentarioEstado" varchar(500)
+
+  Note: 'Solicitud de asistencia (Pendiente, EnAtencion, Atendida, Rechazada)'
+}
+
+Table "SolicitudCultivo" {
+  "SolicitudId" integer [pk]
+  "CultivoId" integer [pk]
+  "EmpresaId" integer [not null]
+
+  Note: 'Cultivos incluidos en una solicitud'
+}
+
+Table "Visita" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "SolicitudId" integer [not null]
+  "TecnicoId" integer [not null]
+  "FechaProgramada" timestamptz [not null]
+  "Estado" varchar(20) [not null]
+  "FechaCreacion" timestamptz [not null]
+  "MotivoCancelacion" varchar(250)
+  "FechaFirma" timestamptz
+  "FechaSeguimiento" date
+  "FirmaArchivo" varchar(200)
+  "FirmaLatitud" float8
+  "FirmaLongitud" float8
+  "FirmadoPor" varchar(150)
+
+  Note: 'Visita técnica (Pendiente, Confirmada, EnProceso, Completada, Cancelada) y firma de conformidad'
+}
+
+Table "ReprogramacionVisita" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "VisitaId" integer [not null]
+  "UsuarioId" integer [not null]
+  "FechaAnterior" timestamptz [not null]
+  "FechaNueva" timestamptz [not null]
+  "Motivo" varchar(250) [not null]
+  "FechaRegistro" timestamptz [not null]
+
+  Note: 'Bitácora de cambios de fecha de una visita'
+}
+
+Table "EvidenciaVisita" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "VisitaId" integer [not null]
+  "CultivoId" integer
+  "UsuarioId" integer [not null]
+  "Descripcion" varchar(250)
+  "Archivo" varchar(200) [not null]
+  "ContentType" varchar(50) [not null]
+  "TamanoBytes" bigint [not null]
+  "Latitud" float8
+  "Longitud" float8
+  "PrecisionMetros" float8
+  "FechaCaptura" timestamptz [not null]
+  "FechaRegistro" timestamptz [not null]
+
+  Note: 'Fotos de campo con fecha y GPS, ligadas a un cultivo'
+}
+
+Table "ParametroEvaluacion" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "TipoCultivoId" integer [not null]
+  "Nombre" varchar(80) [not null]
+  "Unidad" varchar(20)
+  "ValorMinimo" numeric(10,2)
+  "ValorMaximo" numeric(10,2)
+
+  indexes {
+    ("TipoCultivoId", "Nombre") [unique]
+  }
+
+  Note: 'Parámetros de calidad por tipo de cultivo'
+}
+
+Table "CategoriaCalidad" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "Nombre" varchar(60) [not null]
+  "Descripcion" varchar(250)
+
+  indexes {
+    ("EmpresaId", "Nombre") [unique]
+  }
+
+  Note: 'Categorías de calidad de la organización'
+}
+
+Table "Inspeccion" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "VisitaId" integer [not null]
+  "CultivoId" integer [not null]
+  "CategoriaCalidadId" integer
+  "FechaInspeccion" timestamptz [not null]
+  "Observaciones" text
+
+  indexes {
+    ("VisitaId", "CultivoId") [unique]
+  }
+
+  Note: 'Inspección de un cultivo en una visita (historial inmutable)'
+}
+
+Table "ResultadoParametro" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "InspeccionId" integer [not null]
+  "ParametroEvaluacionId" integer [not null]
+  "Valor" varchar(100) [not null]
+
+  indexes {
+    ("InspeccionId", "ParametroEvaluacionId") [unique]
+  }
+
+  Note: 'Valor medido de cada parámetro en una inspección'
+}
+
+Table "Fertilizante" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Tipo" varchar(40) [not null]
+  "UnidadMedida" varchar(20) [not null]
+  "Composicion" varchar(250)
+
+  indexes {
+    ("EmpresaId", "Nombre") [unique]
+  }
+
+  Note: 'Catálogo de fertilizantes'
+}
+
+Table "RecomendacionFertilizacion" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "VisitaId" integer [not null]
+  "CultivoId" integer [not null]
+  "FertilizanteId" integer [not null]
+  "DosisRecomendada" numeric(10,2) [not null]
+  "Frecuencia" varchar(100)
+  "Indicaciones" varchar(500) [not null]
+  "FechaRecomendacion" date [not null]
+
+  Note: 'Lo que el técnico recomienda aplicar'
+}
+
+Table "AplicacionFertilizante" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "CultivoId" integer [not null]
+  "FertilizanteId" integer [not null]
+  "RecomendacionId" integer
+  "TecnicoId" integer [not null]
+  "CantidadAplicada" numeric(10,2) [not null]
+  "FechaAplicacion" date [not null]
+  "Observaciones" varchar(250)
+
+  Note: 'Lo que efectivamente se aplicó'
+}
+
+Table "Informe" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "VisitaId" integer [not null, unique]
+  "Observaciones" text [not null]
+  "Diagnostico" text [not null]
+  "Recomendaciones" text [not null]
+  "FechaElaboracion" timestamptz [not null]
+
+  Note: 'Un informe técnico por visita'
+}
+
+Table "RecetaManejo" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "VisitaId" integer [not null]
+  "CultivoId" integer [not null]
+  "Producto" varchar(120) [not null]
+  "TipoProducto" varchar(20) [not null]
+  "Dosis" numeric(10,3) [not null]
+  "Unidad" varchar(30) [not null]
+  "MetodoAplicacion" varchar(100)
+  "FechaAplicacion" date [not null]
+  "Indicaciones" varchar(500)
+  "Estado" varchar(20) [not null]
+  "FechaAplicacionReal" date
+  "ComentarioSeguimiento" varchar(500)
+  "FechaRegistroSeguimiento" timestamptz
+  "UsuarioSeguimientoId" integer
+  "FechaCreacion" timestamptz [not null]
+  "InsumoId" integer
+
+  Note: 'Receta o plan de manejo y su seguimiento por el productor'
+}
+
+Table "Insumo" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "Nombre" varchar(120) [not null]
+  "Tipo" varchar(20) [not null]
+  "Unidad" varchar(30) [not null]
+  "Presentacion" varchar(80)
+  "Stock" numeric(12,3) [not null]
+  "StockMinimo" numeric(12,3)
+  "Activo" boolean [not null]
+  "FechaCreacion" timestamptz [not null]
+
+  indexes {
+    ("EmpresaId", "Nombre") [unique]
+  }
+
+  Note: 'Inventario de insumos de la organización'
+}
+
+Table "MovimientoInsumo" {
+  "Id" integer [pk, increment]
+  "EmpresaId" integer [not null]
+  "InsumoId" integer [not null]
+  "Tipo" varchar(20) [not null]
+  "Cantidad" numeric(12,3) [not null]
+  "StockResultante" numeric(12,3) [not null]
+  "ProductorId" integer
+  "RecetaId" integer
+  "Nota" varchar(300)
+  "Fecha" date [not null]
+  "UsuarioId" integer [not null]
+  "FechaRegistro" timestamptz [not null]
+
+  Note: 'Entradas, entregas y ajustes de inventario'
+}
+
+Table "Auditoria" {
+  "Id" bigint [pk, increment]
+  "EmpresaId" integer
+  "UsuarioId" integer
+  "Rol" varchar(30)
+  "Entidad" varchar(60) [not null]
+  "EntidadId" varchar(60) [not null]
+  "Accion" varchar(20) [not null]
+  "Cambios" jsonb [not null]
+  "Fecha" timestamptz [not null]
+
+  Note: 'Registro de cambios: quién, cuándo y qué cambió'
+}
+
+Ref: "AplicacionFertilizante"."CultivoId" > "Cultivo"."Id" [delete: restrict]
+Ref: "AplicacionFertilizante"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "AplicacionFertilizante"."FertilizanteId" > "Fertilizante"."Id" [delete: restrict]
+Ref: "AplicacionFertilizante"."RecomendacionId" > "RecomendacionFertilizacion"."Id" [delete: restrict]
+Ref: "AplicacionFertilizante"."TecnicoId" > "Tecnico"."Id" [delete: restrict]
+Ref: "Auditoria"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Auditoria"."UsuarioId" > "Usuario"."Id" [delete: restrict]
+Ref: "CategoriaCalidad"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Cultivo"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Cultivo"."FincaId" > "Finca"."Id" [delete: restrict]
+Ref: "Cultivo"."TipoCultivoId" > "TipoCultivo"."Id" [delete: restrict]
+Ref: "EvidenciaVisita"."CultivoId" > "Cultivo"."Id" [delete: restrict]
+Ref: "EvidenciaVisita"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "EvidenciaVisita"."UsuarioId" > "Usuario"."Id" [delete: restrict]
+Ref: "EvidenciaVisita"."VisitaId" > "Visita"."Id" [delete: restrict]
+Ref: "Fertilizante"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Finca"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Finca"."ProductorId" > "Productor"."Id" [delete: restrict]
+Ref: "Informe"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Informe"."VisitaId" > "Visita"."Id" [delete: restrict]
+Ref: "Inspeccion"."CategoriaCalidadId" > "CategoriaCalidad"."Id" [delete: restrict]
+Ref: "Inspeccion"."CultivoId" > "Cultivo"."Id" [delete: restrict]
+Ref: "Inspeccion"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Inspeccion"."VisitaId" > "Visita"."Id" [delete: restrict]
+Ref: "Insumo"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "MovimientoInsumo"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "MovimientoInsumo"."InsumoId" > "Insumo"."Id" [delete: restrict]
+Ref: "MovimientoInsumo"."ProductorId" > "Productor"."Id" [delete: restrict]
+Ref: "MovimientoInsumo"."RecetaId" > "RecetaManejo"."Id" [delete: restrict]
+Ref: "MovimientoInsumo"."UsuarioId" > "Usuario"."Id" [delete: restrict]
+Ref: "ParametroEvaluacion"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "ParametroEvaluacion"."TipoCultivoId" > "TipoCultivo"."Id" [delete: restrict]
+Ref: "Productor"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Productor"."UsuarioId" > "Usuario"."Id" [delete: restrict]
+Ref: "RecetaManejo"."CultivoId" > "Cultivo"."Id" [delete: restrict]
+Ref: "RecetaManejo"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "RecetaManejo"."InsumoId" > "Insumo"."Id" [delete: restrict]
+Ref: "RecetaManejo"."UsuarioSeguimientoId" > "Usuario"."Id" [delete: restrict]
+Ref: "RecetaManejo"."VisitaId" > "Visita"."Id" [delete: restrict]
+Ref: "RecomendacionFertilizacion"."CultivoId" > "Cultivo"."Id" [delete: restrict]
+Ref: "RecomendacionFertilizacion"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "RecomendacionFertilizacion"."FertilizanteId" > "Fertilizante"."Id" [delete: restrict]
+Ref: "RecomendacionFertilizacion"."VisitaId" > "Visita"."Id" [delete: restrict]
+Ref: "ReprogramacionVisita"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "ReprogramacionVisita"."UsuarioId" > "Usuario"."Id" [delete: restrict]
+Ref: "ReprogramacionVisita"."VisitaId" > "Visita"."Id" [delete: restrict]
+Ref: "ResultadoParametro"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "ResultadoParametro"."InspeccionId" > "Inspeccion"."Id" [delete: restrict]
+Ref: "ResultadoParametro"."ParametroEvaluacionId" > "ParametroEvaluacion"."Id" [delete: restrict]
+Ref: "Solicitud"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Solicitud"."FincaId" > "Finca"."Id" [delete: restrict]
+Ref: "SolicitudCultivo"."CultivoId" > "Cultivo"."Id" [delete: restrict]
+Ref: "SolicitudCultivo"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "SolicitudCultivo"."SolicitudId" > "Solicitud"."Id" [delete: restrict]
+Ref: "Suscripcion"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Suscripcion"."PlanId" > "Plan"."Id" [delete: restrict]
+Ref: "Tecnico"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Tecnico"."UsuarioId" > "Usuario"."Id" [delete: restrict]
+Ref: "TipoCultivo"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Usuario"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Usuario"."RolId" > "Rol"."Id" [delete: restrict]
+Ref: "Visita"."EmpresaId" > "Empresa"."Id" [delete: restrict]
+Ref: "Visita"."SolicitudId" > "Solicitud"."Id" [delete: restrict]
+Ref: "Visita"."TecnicoId" > "Tecnico"."Id" [delete: restrict]
+
+TableGroup "Administración SaaS" {
+  "Plan"
+  "Empresa"
+  "Suscripcion"
+}
+
+TableGroup "Usuarios y roles" {
+  "Rol"
+  "Usuario"
+}
+
+TableGroup "Productores, fincas y cultivos" {
+  "Productor"
+  "Tecnico"
+  "Finca"
+  "TipoCultivo"
+  "Cultivo"
+}
+
+TableGroup "Solicitudes y visitas" {
+  "Solicitud"
+  "SolicitudCultivo"
+  "Visita"
+  "ReprogramacionVisita"
+  "EvidenciaVisita"
+}
+
+TableGroup "Calidad" {
+  "ParametroEvaluacion"
+  "CategoriaCalidad"
+  "Inspeccion"
+  "ResultadoParametro"
+}
+
+TableGroup "Fertilización" {
+  "Fertilizante"
+  "RecomendacionFertilizacion"
+  "AplicacionFertilizante"
+}
+
+TableGroup "Informes y recetas" {
+  "Informe"
+  "RecetaManejo"
+}
+
+TableGroup "Inventario de insumos" {
+  "Insumo"
+  "MovimientoInsumo"
+}
+
+TableGroup "Auditoría" {
+  "Auditoria"
+}
