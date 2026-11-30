@@ -23,7 +23,7 @@ public record RecetaPdf(
 
 public record FotoPdf(byte[] Imagen, string? Descripcion, string? Cultivo, DateTime Fecha, double? Latitud, double? Longitud);
 
-public record FirmaPdf(byte[] Imagen, string FirmadoPor, DateTime Fecha, double? Latitud, double? Longitud);
+public record FirmaPdf(byte[]? Imagen, string FirmadoPor, DateTime Fecha, double? Latitud, double? Longitud);
 
 public record InformePdfModelo(
     EmpresaPdf Empresa,
@@ -44,6 +44,7 @@ public record InformePdfModelo(
     IReadOnlyList<RecetaPdf> Recetas,
     IReadOnlyList<FotoPdf> Fotos,
     int FotosOmitidas,
+    int FotosNoDisponibles,
     FirmaPdf? Firma,
     DateOnly? FechaSeguimiento,
     DateTime Generado);
@@ -100,6 +101,7 @@ public class InformePdfHandler(
             ct: ct);
 
         var fotos = new List<FotoPdf>();
+        var fotosNoDisponibles = 0;
 
         foreach (var evidencia in listaEvidencias.Take(MaximoFotos))
         {
@@ -114,6 +116,10 @@ public class InformePdfHandler(
                     evidencia.FechaCaptura,
                     evidencia.Latitud,
                     evidencia.Longitud));
+            }
+            else
+            {
+                fotosNoDisponibles++;
             }
         }
 
@@ -166,8 +172,9 @@ public class InformePdfHandler(
                     }))
                 .ToList(),
             fotos,
-            Math.Max(0, listaEvidencias.Count - fotos.Count),
-            firmaBytes is null
+            Math.Max(0, listaEvidencias.Count - MaximoFotos),
+            fotosNoDisponibles,
+            visita.FirmaArchivo is null
                 ? null
                 : new FirmaPdf(firmaBytes, visita.FirmadoPor ?? string.Empty, visita.FechaFirma ?? visita.FechaProgramada, visita.FirmaLatitud, visita.FirmaLongitud),
             visita.FechaSeguimiento,

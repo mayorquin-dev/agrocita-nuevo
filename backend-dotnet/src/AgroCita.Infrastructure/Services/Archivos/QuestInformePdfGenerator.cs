@@ -171,7 +171,7 @@ public class QuestInformePdfGenerator : IInformePdfGenerator
                 });
             }
 
-            if (m.Fotos.Count > 0)
+            if (m.Fotos.Count > 0 || m.FotosNoDisponibles > 0 || m.FotosOmitidas > 0)
             {
                 columna.Item().Column(c =>
                 {
@@ -200,6 +200,11 @@ public class QuestInformePdfGenerator : IInformePdfGenerator
                         }
                     });
 
+                    if (m.FotosNoDisponibles > 0)
+                    {
+                        c.Item().PaddingTop(2).Text($"{m.FotosNoDisponibles} foto(s) registrada(s) en la visita ya no están disponibles en el almacenamiento.").FontSize(8).FontColor(Tenue);
+                    }
+
                     if (m.FotosOmitidas > 0)
                     {
                         c.Item().Text($"Se omitieron {m.FotosOmitidas} foto(s) adicionales; están disponibles en AgroCita.").FontSize(8).FontColor(Tenue);
@@ -219,7 +224,16 @@ public class QuestInformePdfGenerator : IInformePdfGenerator
 
                 c.Item().PaddingTop(6).Row(fila =>
                 {
-                    fila.ConstantItem(220).Height(90).Border(1).BorderColor(Linea).Background(Colors.White).Padding(4).Image(m.Firma.Imagen).FitArea();
+                    var recuadro = fila.ConstantItem(220).Height(90).Border(1).BorderColor(Linea).Background(Colors.White).Padding(4);
+
+                    if (m.Firma.Imagen is { } imagen)
+                    {
+                        recuadro.Image(imagen).FitArea();
+                    }
+                    else
+                    {
+                        recuadro.AlignCenter().AlignMiddle().Text("Visita firmada.\nLa imagen de la firma no está disponible.").FontSize(8).FontColor(Tenue).AlignCenter();
+                    }
                     fila.ConstantItem(16);
                     fila.RelativeItem().AlignBottom().Column(d =>
                     {
