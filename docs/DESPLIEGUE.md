@@ -12,7 +12,7 @@ AgroCita se publica con servicios gratuitos:
 
 Cada push a `main` ejecuta el workflow `.github/workflows/ci.yml`:
 
-1. **Backend (.NET)**, **Frontend (React)** e **Imágenes Docker** comprueban que todo compile y que las pruebas pasen.
+1. **Backend (.NET)**, **Frontend (React)** y **Docker + pruebas E2E (Playwright)** comprueban que todo compile, que las pruebas pasen y que la aplicación funcione en un navegador.
 2. Si los tres pasan, **Desplegar a producción**:
    - pide a Render que despliegue la API con ese mismo commit (deploy hook);
    - compila el frontend con la CLI de Vercel y lo publica en producción.

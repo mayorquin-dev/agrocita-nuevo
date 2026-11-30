@@ -103,10 +103,29 @@ La aplicación queda en `http://localhost:5173`. Para apuntar a otra API, crea u
 
 ## Pruebas
 
+Pruebas unitarias del backend:
+
 ```bash
 cd backend-dotnet
 dotnet test AgroCita.slnx
 ```
+
+Pruebas de extremo a extremo con Playwright (`e2e/`). Usan la aplicación completa en un navegador
+con los datos de demostración, así que primero hay que levantar todo (por ejemplo con `docker compose up --build`):
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+npx playwright test
+```
+
+Por defecto apuntan a `http://localhost:5173`; para otra dirección se usa la variable `BASE_URL`.
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/acceso.spec.ts` | Rutas protegidas, validación en vivo del login, credenciales incorrectas, menú de cada rol y bloqueo de pantallas de administración al productor |
+| `tests/flujo-completo.spec.ts` | El productor pide asistencia, el administrador programa la visita, el técnico la confirma, sube una foto, inspecciona, entrega el informe y la cierra con firma, y el productor ve el informe y descarga el PDF |
 
 ## Integración y despliegue continuos
 
@@ -117,7 +136,7 @@ y de forma manual desde la pestaña **Actions**. El flujo tiene cuatro trabajos:
 |---|---|
 | Backend (.NET) | `dotnet restore`, compilación en Release y `dotnet test` (los resultados quedan como artefacto) |
 | Frontend (React) | `npm ci`, `npm run lint` y `npm run build` (verificación de tipos y compilación) |
-| Imágenes Docker | `docker compose build` de la API y el frontend; corre solo si los dos anteriores pasan |
+| Docker + pruebas E2E (Playwright) | Construye las imágenes, levanta la aplicación completa con `docker compose` y corre las pruebas de `e2e/`; corre solo si los dos anteriores pasan. Si algo falla, guarda el reporte de Playwright como artefacto |
 | Desplegar a producción | En push a `main` o al lanzarlo a mano desde Actions, si los tres anteriores pasan: despliega la API en Render y el frontend en Vercel |
 
 Si un trabajo falla, el commit o el pull request aparece con una ✗ roja, GitHub muestra en qué paso falló

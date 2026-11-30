@@ -69,20 +69,66 @@ jobs:
       - name: Verificar tipos y compilar
         run: npm run build
 
-  docker:
-    name: Imágenes Docker
+  e2e:
+    name: Docker + pruebas E2E (Playwright)
     runs-on: ubuntu-latest
     needs: [backend, frontend]
+    timeout-minutes: 25
+    env:
+      BASE_URL: http://localhost:5173
+      TZ: America/Tegucigalpa
     steps:
       - uses: actions/checkout@v4
 
-      - name: Compilar imágenes de docker-compose
-        run: docker compose build
+      - name: Compilar imágenes y levantar la aplicación
+        run: docker compose up --build --detach --wait
+
+      - name: Esperar a que la API y los datos de demostración estén listos
+        run: |
+          for i in $(seq 1 60); do
+            estado=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --header 'Content-Type: application/json' \
+              --data '{"email":"admin@agroconsulta.hn","password":"Admin123*"}' \
+              "$BASE_URL/api/auth/login" || true)
+            if [ "$estado" = "200" ]; then echo "API lista"; exit 0; fi
+            sleep 3
+          done
+          echo "La API no respondió a tiempo"; docker compose logs api; exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Instalar Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Pruebas de extremo a extremo
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Guardar el reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-playwright
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+
+      - name: Registros de los contenedores
+        if: failure()
+        run: docker compose logs --no-color
 
   deploy:
     name: Desplegar a producción
     runs-on: ubuntu-latest
-    needs: [backend, frontend, docker]
+    needs: [backend, frontend, e2e]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     concurrency:
       group: deploy-production
