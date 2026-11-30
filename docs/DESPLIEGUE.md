@@ -47,7 +47,7 @@ La API crea las tablas sola al arrancar (migraciones de EF Core).
    | Root Directory | `backend-dotnet` |
    | Dockerfile Path | `./Dockerfile` |
    | Instance Type | Free |
-   | Health Check Path | `/` |
+   | Health Check Path | `/api/salud` (responde 200 solo si la API se conecta a la base de datos) |
 
 3. Variables de entorno:
 

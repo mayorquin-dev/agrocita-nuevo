@@ -189,10 +189,10 @@ Se puede sustituir `api` por `postgres` o `frontend`, según el servicio que se 
 
 ## 9. Diagnóstico de conexión con PostgreSQL
 
-La API dispone de un endpoint de diagnóstico:
+La API dispone de un endpoint de salud que comprueba la conexión con la base de datos:
 
 ```powershell
-Invoke-RestMethod http://localhost:5173/api/diagnostics/database
+Invoke-RestMethod http://localhost:5173/api/salud
 ```
 
 Una respuesta correcta indica que la conexión con PostgreSQL está establecida.

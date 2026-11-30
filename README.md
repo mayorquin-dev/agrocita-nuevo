@@ -103,12 +103,26 @@ La aplicación queda en `http://localhost:5173`. Para apuntar a otra API, crea u
 
 ## Pruebas
 
-Pruebas unitarias del backend:
+Pruebas del backend (unitarias y de integración):
 
 ```bash
 cd backend-dotnet
 dotnet test AgroCita.slnx
 ```
+
+Las pruebas de integración (`tests/AgroCita.IntegrationTests`) levantan la API completa en memoria con
+`WebApplicationFactory` y usan un PostgreSQL real: cada clase crea su propia base temporal con los datos de
+demostración y la borra al terminar. Por defecto se conectan a `Host=localhost;Port=5432;Username=postgres;Password=postgres`;
+basta con un PostgreSQL como este:
+
+```bash
+docker run -d --name agrocita-postgres-pruebas -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16-alpine
+```
+
+Para usar otro servidor se define la variable `AGROCITA_TEST_DB` (por ejemplo con `Port=5433` para el PostgreSQL de `docker compose`).
+Cubren el login y los tokens, el registro con código de invitación, el aislamiento entre organizaciones,
+los permisos por rol, el límite de técnicos del plan, la suscripción suspendida, los estados de las visitas
+y la ruta de salud `/api/salud`.
 
 Pruebas de extremo a extremo con Playwright (`e2e/`). Usan la aplicación completa en un navegador
 con los datos de demostración, así que primero hay que levantar todo (por ejemplo con `docker compose up --build`):
@@ -134,7 +148,7 @@ y de forma manual desde la pestaña **Actions**. El flujo tiene cuatro trabajos:
 
 | Trabajo | Qué hace |
 |---|---|
-| Backend (.NET) | `dotnet restore`, compilación en Release y `dotnet test` (los resultados quedan como artefacto) |
+| Backend (.NET) | `dotnet restore`, compilación en Release y `dotnet test`: pruebas unitarias y de integración contra un PostgreSQL de servicio (los resultados quedan como artefacto) |
 | Frontend (React) | `npm ci`, `npm run lint` y `npm run build` (verificación de tipos y compilación) |
 | Docker + pruebas E2E (Playwright) | Construye las imágenes, levanta la aplicación completa con `docker compose` y corre las pruebas de `e2e/`; corre solo si los dos anteriores pasan. Si algo falla, guarda el reporte de Playwright como artefacto |
 | Desplegar a producción | En push a `main` o al lanzarlo a mano desde Actions, si los tres anteriores pasan: despliega la API en Render y el frontend en Vercel |

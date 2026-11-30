@@ -91,41 +91,26 @@ var app = builder.Build();
 
 await DbInitializer.InitializeAsync(app.Services, app.Configuration);
 
-app.MapGet("/", () =>
+app.MapGet("/", () => Results.Ok(new
 {
-    return Results.Ok(new
-    {
-        mensaje = "Bienvenido a AgroCita API",
-        estado = "Funcionando",
-        documentacion = "/scalar",
-        diagnostico = "/api/diagnostics/database"
-    });
-});
+    mensaje = "Bienvenido a AgroCita API",
+    estado = "Funcionando",
+    salud = "/api/salud",
+    documentacion = app.Environment.IsDevelopment() ? "/scalar" : null
+}));
+
+app.MapGet("/api/salud", async (AgroCitaDbContext db, CancellationToken ct) =>
+    await db.Database.CanConnectAsync(ct)
+        ? Results.Ok(new { estado = "Funcionando", baseDeDatos = "Conectada" })
+        : Results.Problem(
+            "No fue posible conectar con PostgreSQL.",
+            statusCode: StatusCodes.Status503ServiceUnavailable));
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 
     app.MapScalarApiReference();
-
-    app.MapGet("/api/diagnostics/database", async (AgroCitaDbContext db) =>
-    {
-        var canConnect = await db.Database.CanConnectAsync();
-
-        if (canConnect)
-        {
-            return Results.Ok(new
-            {
-                status = "Conectado",
-                database = "PostgreSQL"
-            });
-        }
-
-        return Results.Problem(
-            "No fue posible conectar con PostgreSQL.",
-            statusCode: StatusCodes.Status503ServiceUnavailable
-        );
-    });
 }
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -140,3 +125,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program;
