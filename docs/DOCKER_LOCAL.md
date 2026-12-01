@@ -224,7 +224,8 @@ Entre las variables utilizadas están:
 | `Seed__SuperAdminEmail` | Correo del SuperAdmin inicial |
 | `Seed__SuperAdminPassword` | Contraseña del SuperAdmin inicial |
 | `Seed__DemoData` | Habilita los datos de demostración |
-| `Almacenamiento__Ruta` | Ruta de almacenamiento de archivos |
+| `Almacenamiento__Tipo` | Dónde se guardan fotos, firmas y logos: en la base de datos (por defecto) o `Disco` |
+| `Almacenamiento__Ruta` | Carpeta de los archivos, solo con `Almacenamiento__Tipo=Disco` |
 
 **Importante:** las credenciales y la clave JWT incluidas en la configuración actual son exclusivamente para desarrollo local. Deben reemplazarse por secretos seguros antes de utilizar la aplicación en producción.
 

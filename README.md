@@ -97,6 +97,12 @@ La aplicación queda en `http://localhost:5173`. Para apuntar a otra API, crea u
 | `npm run build` | Verificación de tipos y compilación de producción |
 | `npm run lint` | Análisis estático |
 
+## Archivos (fotos, firmas y logos)
+
+Se guardan en PostgreSQL, en la tabla `Archivo` (`BaseDeDatosFileStorage`), para que no se pierdan en los
+despliegues de Render, cuyo disco gratuito se borra. Con `Almacenamiento__Tipo=Disco` se guardan en la carpeta
+`Almacenamiento__Ruta`, como antes.
+
 ## Planes y funciones
 
 Cada organización tiene un plan, y cada plan trae sus funciones:
@@ -172,6 +178,7 @@ Por defecto apuntan a `http://localhost:5173`; para otra dirección se usa la va
 |---|---|
 | `tests/acceso.spec.ts` | Rutas protegidas, validación en vivo del login, credenciales incorrectas, menú de cada rol y bloqueo de pantallas de administración al productor |
 | `tests/planes.spec.ts` | Candados y avisos del plan Básico, el plan Empresarial con todo y las funciones de cada plan en la pantalla del SuperAdmin |
+| `recorridos/planes.recorrido.spec.ts` | Recorrido completo por cada plan con capturas (no corre en la CI porque crea datos reales): `npx playwright test -c playwright.recorrido.config.ts` |
 | `tests/flujo-completo.spec.ts` | El productor pide asistencia, el administrador programa la visita, el técnico la confirma, sube una foto, inspecciona, entrega el informe y la cierra con firma, y el productor ve el informe y descarga el PDF |
 
 ## Integración y despliegue continuos

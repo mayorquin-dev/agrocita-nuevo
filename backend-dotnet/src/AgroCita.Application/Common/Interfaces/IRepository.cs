@@ -38,9 +38,9 @@ public interface IFileStorage
 {
     Task<string> GuardarAsync(Stream contenido, string carpeta, string extension, CancellationToken ct);
 
-    Stream? Abrir(string clave);
+    Task<Stream?> AbrirAsync(string clave, CancellationToken ct);
 
-    void Eliminar(string clave);
+    Task EliminarAsync(string clave, CancellationToken ct);
 }
 
 public record HojaExcel(

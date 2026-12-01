@@ -60,7 +60,7 @@ public class VisitasHandler(
         }
         catch
         {
-            almacenamiento.Eliminar(clave);
+            await almacenamiento.EliminarAsync(clave, CancellationToken.None);
             throw;
         }
 
@@ -71,7 +71,7 @@ public class VisitasHandler(
     {
         var visita = await actor.VisitaAsync(id, false, ct);
 
-        var contenido = (visita.FirmaArchivo is null ? null : almacenamiento.Abrir(visita.FirmaArchivo))
+        var contenido = (visita.FirmaArchivo is null ? null : await almacenamiento.AbrirAsync(visita.FirmaArchivo, ct))
             ?? throw new NotFoundException("La visita no tiene firma.");
 
         return new Evidencias.ArchivoDto(contenido, "image/png", $"firma-visita-{visita.Id}.png");

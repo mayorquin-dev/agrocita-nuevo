@@ -71,8 +71,11 @@ La URL de la API queda como `https://NOMBRE.onrender.com`. Al abrirla debe respo
 Limitaciones del plan gratuito:
 
 - La API se duerme tras 15 minutos sin uso; la primera petición después tarda cerca de un minuto.
-- El disco se borra en cada despliegue: las fotos de evidencias, las firmas y los logos subidos se pierden.
-  Para conservarlos hace falta un disco persistente de Render (de pago) o guardar los archivos en un servicio externo.
+- El disco se borra en cada despliegue. Por eso las fotos de evidencias, las firmas y los logos se guardan en
+  PostgreSQL (tabla `Archivo` en Neon) y no en el disco: sobreviven a los despliegues sin configurar nada.
+  El plan gratuito de Neon da 0.5 GB; las fotos se comprimen en el navegador antes de subirse.
+  Si algún día hace falta más espacio, se cambia `BaseDeDatosFileStorage` por un almacenamiento externo
+  (Cloudflare R2, Supabase Storage) sin tocar el resto del código.
 
 ## 3. Frontend en Vercel
 

@@ -49,7 +49,7 @@ public class EmpresaHandler(
 
         if (anterior is not null)
         {
-            almacenamiento.Eliminar(anterior);
+            await almacenamiento.EliminarAsync(anterior, CancellationToken.None);
         }
 
         return empresa.ADto();
@@ -66,7 +66,7 @@ public class EmpresaHandler(
 
         if (anterior is not null)
         {
-            almacenamiento.Eliminar(anterior);
+            await almacenamiento.EliminarAsync(anterior, CancellationToken.None);
         }
 
         return empresa.ADto();
@@ -76,7 +76,7 @@ public class EmpresaHandler(
     {
         var empresa = await ActualAsync(ct);
 
-        var contenido = (empresa.LogoArchivo is null ? null : almacenamiento.Abrir(empresa.LogoArchivo))
+        var contenido = (empresa.LogoArchivo is null ? null : await almacenamiento.AbrirAsync(empresa.LogoArchivo, ct))
             ?? throw new NotFoundException("La organización no tiene logo.");
 
         return new Evidencias.ArchivoDto(contenido, empresa.LogoContentType ?? "image/png", "logo");

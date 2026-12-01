@@ -15,8 +15,6 @@ public class AgroCitaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly string _baseDatos = $"agrocita_pruebas_{Guid.NewGuid():N}";
 
-    private readonly string _almacenamiento = Path.Combine(Path.GetTempPath(), $"agrocita-pruebas-{Guid.NewGuid():N}");
-
     private static string Servidor =>
         Environment.GetEnvironmentVariable(VariableServidor) is { Length: > 0 } valor ? valor : ServidorPorDefecto;
 
@@ -29,8 +27,10 @@ public class AgroCitaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:SuperAdminEmail", Cuentas.SuperAdmin.Email);
         builder.UseSetting("Seed:SuperAdminPassword", Cuentas.SuperAdmin.Password);
         builder.UseSetting("Seed:DemoData", "true");
-        builder.UseSetting("Almacenamiento:Ruta", _almacenamiento);
     }
+
+    /// <summary>Cadena de conexión de la base temporal de esta clase de pruebas.</summary>
+    public string CadenaConexion => $"{Servidor};Database={_baseDatos}";
 
     public Task InitializeAsync() => Task.CompletedTask;
 
@@ -44,11 +44,6 @@ public class AgroCitaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await conexion.OpenAsync();
         await using var comando = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{_baseDatos}\" WITH (FORCE)", conexion);
         await comando.ExecuteNonQueryAsync();
-
-        if (Directory.Exists(_almacenamiento))
-        {
-            Directory.Delete(_almacenamiento, recursive: true);
-        }
     }
 
     public async Task<string> TokenAsync(Cuenta cuenta)

@@ -1255,6 +1255,27 @@ namespace AgroCita.Infrastructure.Persistence.Migrations
                     b.ToTable("ReprogramacionVisita", (string)null);
                 });
 
+            modelBuilder.Entity("AgroCita.Infrastructure.Services.Archivos.ArchivoAlmacenado", b =>
+                {
+                    b.Property<string>("Clave")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<byte[]>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TamanoBytes")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Clave");
+
+                    b.ToTable("Archivo", (string)null);
+                });
+
             modelBuilder.Entity("AgroCita.Domain.Entities.AssistanceRequest", b =>
                 {
                     b.HasOne("AgroCita.Domain.Entities.Company", null)

@@ -39,6 +39,7 @@ interface Organizacion {
 const corrida = process.env.CORRIDA ?? new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')
 const salida = process.env.RECORRIDO_SALIDA ?? path.join(import.meta.dirname, '..', 'recorrido-salida')
 const foto = path.join(import.meta.dirname, '..', 'fixtures', 'foto-cultivo.jpg')
+const logo = path.join(import.meta.dirname, '..', 'fixtures', 'logo-prueba.png')
 
 const organizaciones: Organizacion[] = [
   {
@@ -265,8 +266,13 @@ for (const org of aRecorrer) {
         await captura(page, org, 'inventario-entrada', 'Inventario: alta de insumo', `Insumo "${org.receta.producto}" con entrada de 20 L.`)
       }
 
-      // Código de invitación para el productor
+      // Código de invitación para el productor (y el logo, en los planes que lo incluyen)
       await page.goto('/organizacion')
+      if (org.plan !== 'Básico') {
+        await page.locator('input[type=file][accept*="image/png"]').setInputFiles(logo)
+        await expect(page.getByAltText('Logo de la organización')).toBeVisible()
+        anotar(org, 'Logo propio', 'El administrador sube el logo; sale en el encabezado de los informes PDF.')
+      }
       codigo = (await page.locator('p.font-mono.tracking-\\[0\\.22em\\]').first().innerText()).trim()
       expect(codigo).toMatch(/^[A-Z0-9]{6,}$/)
       await captura(page, org, 'organizacion', 'Organización y código de invitación', `Código ${codigo}; la tarjeta de suscripción muestra las funciones del plan.`)

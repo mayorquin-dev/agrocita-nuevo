@@ -186,7 +186,7 @@ public class InformePdfHandler(
 
     private async Task<byte[]?> LeerAsync(string clave, CancellationToken ct)
     {
-        await using var flujo = almacenamiento.Abrir(clave);
+        await using var flujo = await almacenamiento.AbrirAsync(clave, ct);
 
         if (flujo is null)
         {

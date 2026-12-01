@@ -60,7 +60,7 @@ public class EvidenciasHandler(
         }
         catch
         {
-            almacenamiento.Eliminar(clave);
+            await almacenamiento.EliminarAsync(clave, CancellationToken.None);
             throw;
         }
 
@@ -89,7 +89,7 @@ public class EvidenciasHandler(
 
         await actor.VisitaAsync(evidencia.VisitaId, false, ct);
 
-        var contenido = almacenamiento.Abrir(evidencia.Archivo)
+        var contenido = await almacenamiento.AbrirAsync(evidencia.Archivo, ct)
             ?? throw new NotFoundException("El archivo de la evidencia ya no está disponible.");
 
         return new ArchivoDto(
@@ -109,7 +109,7 @@ public class EvidenciasHandler(
         evidencias.Remove(evidencia);
         await unitOfWork.SaveChangesAsync(ct);
 
-        almacenamiento.Eliminar(evidencia.Archivo);
+        await almacenamiento.EliminarAsync(evidencia.Archivo, CancellationToken.None);
     }
 
     private static void ExigirEnCampo(Visit visita)

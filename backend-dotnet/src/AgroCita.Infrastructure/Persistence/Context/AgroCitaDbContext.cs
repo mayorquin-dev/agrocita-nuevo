@@ -115,6 +115,14 @@ public class AgroCitaDbContext : DbContext
                 new Role { Id = Domain.Constants.Roles.ProductorId, Nombre = Domain.Constants.Roles.Productor });
         });
 
+        modelBuilder.Entity<AgroCita.Infrastructure.Services.Archivos.ArchivoAlmacenado>(entity =>
+        {
+            entity.ToTable("Archivo");
+            entity.HasKey(a => a.Clave);
+            entity.Property(a => a.Clave).HasMaxLength(120);
+            entity.Property(a => a.Contenido).IsRequired();
+        });
+
         modelBuilder.Entity<Plan>(entity =>
         {
             entity.ToTable("Plan");
