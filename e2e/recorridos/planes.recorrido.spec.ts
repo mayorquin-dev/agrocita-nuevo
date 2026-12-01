@@ -150,7 +150,7 @@ async function dibujarFirma(page: Page) {
 
 async function existe(page: Page, texto: string, rol?: 'button') {
   await page.waitForLoadState('networkidle').catch(() => undefined)
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(2500)
   const locator = rol ? page.getByRole(rol, { name: texto, exact: true }) : page.getByText(texto, { exact: true })
   return locator.first().isVisible()
 }
@@ -159,6 +159,23 @@ async function guardarModal(page: Page, boton: string | RegExp) {
   const modal = page.getByRole('dialog')
   await modal.getByRole('button', { name: boton, exact: typeof boton === 'string' }).click({ timeout: 20_000 })
   await expect(modal).toBeHidden({ timeout: 30_000 })
+}
+
+// Para lo que puede existir de una corrida anterior (catálogos, insumos): si la API responde
+// "Ya existe…", se cancela el formulario y se sigue con lo que ya estaba.
+async function guardarSiNoExiste(page: Page, boton: string) {
+  const modal = page.getByRole('dialog')
+  await modal.getByRole('button', { name: boton, exact: true }).click({ timeout: 20_000 })
+  const yaExiste = modal.getByRole('alert').filter({ hasText: /Ya existe/ })
+  await expect(modal.or(yaExiste).first()).toBeVisible().catch(() => undefined)
+  await Promise.race([
+    modal.waitFor({ state: 'hidden', timeout: 30_000 }),
+    yaExiste.waitFor({ state: 'visible', timeout: 30_000 }),
+  ])
+  if (await yaExiste.isVisible().catch(() => false)) {
+    await modal.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(modal).toBeHidden()
+  }
 }
 
 for (const org of aRecorrer) {
@@ -192,7 +209,7 @@ for (const org of aRecorrer) {
       if (!(await existe(page, org.cultivo.tipo, 'button'))) {
         await page.getByRole('button', { name: /^(Tipo|Crear el primero)$/ }).first().click()
         await page.getByRole('dialog').getByLabel('Nombre').fill(org.cultivo.tipo)
-        await guardarModal(page, 'Agregar')
+        await guardarSiNoExiste(page, 'Agregar')
       }
       await tipoBoton.click()
       if (!(await existe(page, org.cultivo.parametro.nombre))) {
@@ -202,7 +219,7 @@ for (const org of aRecorrer) {
         await modal.getByLabel('Unidad').fill(org.cultivo.parametro.unidad)
         await modal.getByLabel('Valor mínimo').fill(org.cultivo.parametro.min)
         await modal.getByLabel('Valor máximo').fill(org.cultivo.parametro.max)
-        await guardarModal(page, 'Agregar')
+        await guardarSiNoExiste(page, 'Agregar')
       }
       await expect(page.getByText(org.cultivo.parametro.nombre, { exact: true })).toBeVisible()
       await captura(page, org, 'catalogo-cultivos', 'Catálogo de cultivos', `Tipo de cultivo "${org.cultivo.tipo}" con el parámetro "${org.cultivo.parametro.nombre}".`)
@@ -213,7 +230,7 @@ for (const org of aRecorrer) {
         const modal = page.getByRole('dialog')
         await modal.getByLabel('Nombre').fill('Primera calidad')
         await modal.getByLabel('Descripción').fill('Producto sano y uniforme, apto para venta.')
-        await guardarModal(page, 'Agregar')
+        await guardarSiNoExiste(page, 'Agregar')
       }
 
       await page.getByRole('tab', { name: 'Fertilizantes' }).click()
@@ -224,7 +241,7 @@ for (const org of aRecorrer) {
         await modal.getByLabel('Tipo').fill(org.fertilizante.tipo)
         await modal.getByLabel('Unidad de medida').fill(org.fertilizante.unidad)
         await modal.getByLabel('Composición').fill(org.fertilizante.composicion)
-        await guardarModal(page, 'Agregar')
+        await guardarSiNoExiste(page, 'Agregar')
       }
       await expect(page.getByText(org.fertilizante.nombre, { exact: true })).toBeVisible()
       await captura(page, org, 'catalogo-fertilizantes', 'Catálogos de calidad y fertilizantes', `Categoría "Primera calidad" y fertilizante "${org.fertilizante.nombre}".`)
@@ -254,7 +271,7 @@ for (const org of aRecorrer) {
           await modal.getByLabel('Unidad').fill('L')
           await modal.getByLabel('Presentación').fill('Frasco 1 L')
           await modal.getByLabel('Stock mínimo').fill('2')
-          await guardarModal(page, 'Guardar')
+          await guardarSiNoExiste(page, 'Guardar')
         }
         const fila = page.getByRole('listitem').filter({ hasText: org.receta.producto }).first()
         await fila.getByRole('button', { name: 'Entrada' }).click()
