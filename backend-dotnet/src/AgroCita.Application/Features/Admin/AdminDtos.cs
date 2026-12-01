@@ -9,7 +9,8 @@ public record PlanRequestDto(
     decimal PrecioMensual,
     int? MaxTecnicos,
     int? MaxProductores,
-    bool? Activo);
+    bool? Activo,
+    IReadOnlyList<string>? Funciones = null);
 
 public record PlanDto(
     int Id,
@@ -18,7 +19,8 @@ public record PlanDto(
     decimal PrecioMensual,
     int? MaxTecnicos,
     int? MaxProductores,
-    bool Activo);
+    bool Activo,
+    IReadOnlyList<string> Funciones);
 
 public record AdminEmpresaDto(string Nombre, string? Apellido, string Email, string Password);
 
@@ -52,7 +54,8 @@ public static class AdminMapeos
         plan.PrecioMensual,
         plan.MaxTecnicos,
         plan.MaxProductores,
-        plan.Activo);
+        plan.Activo,
+        FuncionesPorPlan.Nombres(plan.Funciones));
 
     public static EmpresaResumenDto AResumenDto(this Company empresa)
     {
@@ -87,6 +90,11 @@ public class PlanRequestValidator : AbstractValidator<PlanRequestDto>
 
         RuleFor(x => x.MaxProductores)
             .GreaterThan(0).WithMessage("El máximo de productores debe ser mayor que 0.");
+
+        RuleForEach(x => x.Funciones)
+            .Must(FuncionesPorPlan.EsNombreValido)
+            .WithMessage(f => "Función desconocida. Use: " +
+                string.Join(", ", FuncionesPorPlan.Todas.Select(x => x.ToString())) + ".");
     }
 }
 

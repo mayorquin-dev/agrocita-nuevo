@@ -1,3 +1,4 @@
+using AgroCita.Domain.Entities;
 
 namespace AgroCita.Application.Features.Auth.Login;
 
@@ -16,6 +17,10 @@ public class AuthenticationUser
     public string Role { get; set; } = string.Empty;
 
     public int? CompanyId { get; set; }
+
+    public string? PlanNombre { get; set; }
+
+    public FuncionPlan Funciones { get; set; }
 
     public bool IsActive { get; set; }
 }

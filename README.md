@@ -97,6 +97,20 @@ La aplicación queda en `http://localhost:5173`. Para apuntar a otra API, crea u
 | `npm run build` | Verificación de tipos y compilación de producción |
 | `npm run lint` | Análisis estático |
 
+## Planes y funciones
+
+Cada organización tiene un plan, y cada plan trae sus funciones:
+
+| Plan | Precio | Límites | Incluye |
+|---|---|---|---|
+| Básico | L 1,200/mes | 3 técnicos, 100 productores | Usuarios, fincas, cultivos, solicitudes, agenda, visitas, inspecciones, calidad, fertilización, fotos con GPS, firma, informes PDF, historial y búsqueda |
+| Profesional | L 2,800/mes | 10 técnicos, 500 productores | Lo del Básico + recetas y su seguimiento, indicadores, trazabilidad por cultivo, exportar a Excel y logo propio en el PDF |
+| Empresarial | L 5,500/mes | Ilimitado | Lo del Profesional + inventario de insumos y entregas, y auditoría de cambios |
+
+- La API bloquea cada función con el atributo `[RequiereFuncion(...)]` (filtro `SuscripcionActivaFilter`) y responde 403 con el plan desde el que está disponible.
+- `/auth/login` y `/auth/me` devuelven `plan` y `funciones`; el frontend muestra con candado lo que el plan no incluye.
+- El SuperAdmin marca las funciones de cada plan en **Planes**. En los datos de demostración, AgroConsulta tiene el plan Empresarial y AgroServicios el Básico.
+
 ## Convenciones de la API
 
 - URL base `/api`, JSON en camelCase, fechas en ISO 8601 (las fechas con hora van en UTC).
@@ -139,7 +153,7 @@ docker run -d --name agrocita-postgres-pruebas -e POSTGRES_PASSWORD=postgres -p 
 
 Para usar otro servidor se define la variable `AGROCITA_TEST_DB` (por ejemplo con `Port=5433` para el PostgreSQL de `docker compose`).
 Cubren el login y los tokens, el registro con código de invitación, el aislamiento entre organizaciones,
-los permisos por rol, el límite de técnicos del plan, la suscripción suspendida, los estados de las visitas
+los permisos por rol, las funciones de cada plan, el límite de técnicos del plan, la suscripción suspendida, los estados de las visitas
 y la ruta de salud `/api/salud`.
 
 Pruebas de extremo a extremo con Playwright (`e2e/`). Usan la aplicación completa en un navegador
@@ -157,6 +171,7 @@ Por defecto apuntan a `http://localhost:5173`; para otra dirección se usa la va
 | Archivo | Qué prueba |
 |---|---|
 | `tests/acceso.spec.ts` | Rutas protegidas, validación en vivo del login, credenciales incorrectas, menú de cada rol y bloqueo de pantallas de administración al productor |
+| `tests/planes.spec.ts` | Candados y avisos del plan Básico, el plan Empresarial con todo y las funciones de cada plan en la pantalla del SuperAdmin |
 | `tests/flujo-completo.spec.ts` | El productor pide asistencia, el administrador programa la visita, el técnico la confirma, sube una foto, inspecciona, entrega el informe y la cierra con firma, y el productor ve el informe y descarga el PDF |
 
 ## Integración y despliegue continuos

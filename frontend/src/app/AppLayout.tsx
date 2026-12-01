@@ -9,6 +9,7 @@ import {
   History,
   Home,
   Layers,
+  Lock,
   LogOut,
   Menu,
   Package,
@@ -26,6 +27,8 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth, useUsuario } from '@/shared/auth/AuthContext'
+import { usePlan } from '@/shared/auth/plan'
+import type { Funcion } from '@/shared/auth/plan'
 import type { Rol } from '@/shared/auth/session'
 import { formato } from '@/shared/lib/format'
 import { BusquedaProvider, useBusqueda } from '@/shared/ui/Busqueda'
@@ -40,6 +43,7 @@ interface Enlace {
   corto?: string
   icono: LucideIcon
   exacto?: boolean
+  funcion?: Funcion
 }
 
 const NAVEGACION: Record<Rol, Enlace[]> = {
@@ -47,29 +51,29 @@ const NAVEGACION: Record<Rol, Enlace[]> = {
     { a: '/', texto: 'Inicio', icono: Home, exacto: true },
     { a: '/fincas', texto: 'Mis fincas', corto: 'Fincas', icono: Tractor },
     { a: '/solicitudes', texto: 'Solicitudes', icono: ClipboardList },
-    { a: '/recetas', texto: 'Mis recetas', corto: 'Recetas', icono: Pill },
+    { a: '/recetas', texto: 'Mis recetas', corto: 'Recetas', icono: Pill, funcion: 'Recetas' },
     { a: '/informes', texto: 'Informes', icono: FileText },
-    { a: '/trazabilidad', texto: 'Trazabilidad', icono: Route },
+    { a: '/trazabilidad', texto: 'Trazabilidad', icono: Route, funcion: 'Trazabilidad' },
     { a: '/perfil', texto: 'Mi perfil', icono: UserRound },
   ],
   AdminEmpresa: [
     { a: '/', texto: 'Inicio', icono: Home, exacto: true },
     { a: '/solicitudes', texto: 'Solicitudes', icono: ClipboardList },
     { a: '/agenda', texto: 'Agenda', icono: CalendarDays },
-    { a: '/indicadores', texto: 'Indicadores', icono: Gauge },
-    { a: '/recetas', texto: 'Recetas', icono: Pill },
-    { a: '/inventario', texto: 'Inventario', icono: Package },
-    { a: '/trazabilidad', texto: 'Trazabilidad', icono: Route },
+    { a: '/indicadores', texto: 'Indicadores', icono: Gauge, funcion: 'Indicadores' },
+    { a: '/recetas', texto: 'Recetas', icono: Pill, funcion: 'Recetas' },
+    { a: '/inventario', texto: 'Inventario', icono: Package, funcion: 'Inventario' },
+    { a: '/trazabilidad', texto: 'Trazabilidad', icono: Route, funcion: 'Trazabilidad' },
     { a: '/productores', texto: 'Productores', icono: Users },
     { a: '/tecnicos', texto: 'Técnicos', icono: Sprout },
     { a: '/catalogos', texto: 'Catálogos', icono: FlaskConical },
-    { a: '/auditoria', texto: 'Auditoría', icono: History },
+    { a: '/auditoria', texto: 'Auditoría', icono: History, funcion: 'Auditoria' },
     { a: '/organizacion', texto: 'Organización', icono: Building2 },
   ],
   Tecnico: [
     { a: '/', texto: 'Inicio', icono: Home, exacto: true },
     { a: '/visitas', texto: 'Mis visitas', corto: 'Visitas', icono: CalendarDays },
-    { a: '/recetas', texto: 'Recetas', icono: Pill },
+    { a: '/recetas', texto: 'Recetas', icono: Pill, funcion: 'Recetas' },
   ],
   SuperAdmin: [
     { a: '/empresas', texto: 'Organizaciones', icono: Building2 },
@@ -85,6 +89,19 @@ const NOMBRE_ROL: Record<Rol, string> = {
 }
 
 const salida = [0.22, 1, 0.36, 1] as const
+
+/**
+ * Enlaces del menú según el plan: el administrador ve con candado lo que su plan no incluye
+ * (al entrar ve de qué plan es); técnicos y productores solo ven lo que pueden usar.
+ */
+function useEnlaces(): (Enlace & { bloqueado: boolean })[] {
+  const usuario = useUsuario()
+  const { tiene } = usePlan()
+
+  return NAVEGACION[usuario.rol]
+    .map((enlace) => ({ ...enlace, bloqueado: enlace.funcion ? !tiene(enlace.funcion) : false }))
+    .filter((enlace) => !enlace.bloqueado || usuario.rol === 'AdminEmpresa')
+}
 
 function BotonBuscar({ compacto = false }: { compacto?: boolean }) {
   const { abrir } = useBusqueda()
@@ -119,6 +136,8 @@ function Navegacion({ grupo, alNavegar }: { grupo: string; alNavegar?: () => voi
   const usuario = useUsuario()
   const { cerrar } = useAuth()
   const conBusqueda = usuario.rol !== 'SuperAdmin'
+  const enlaces = useEnlaces()
+  const { plan } = usePlan()
 
   return (
     <div className="superficie-oscura relative flex h-full flex-col overflow-hidden bg-forest-deep text-paper">
@@ -137,6 +156,7 @@ function Navegacion({ grupo, alNavegar }: { grupo: string; alNavegar?: () => voi
             {usuario.empresaNombre ?? 'Administración SaaS'}
           </p>
         </div>
+        {plan && <p className="mt-2 px-1 font-mono text-[10.5px] tracking-[0.12em] text-paper/45 uppercase">Plan {plan}</p>}
       </div>
 
       {conBusqueda && (
@@ -148,7 +168,7 @@ function Navegacion({ grupo, alNavegar }: { grupo: string; alNavegar?: () => voi
       <p className="relative px-6 pb-2 font-mono text-[10px] tracking-[0.16em] text-paper/40 uppercase">Menú</p>
       <LayoutGroup id={grupo}>
         <nav className="relative flex flex-1 flex-col gap-1 overflow-y-auto px-3" aria-label="Principal">
-          {NAVEGACION[usuario.rol].map(({ a, texto, icono: Icono, exacto }, indice) => (
+          {enlaces.map(({ a, texto, icono: Icono, exacto, bloqueado }, indice) => (
             <motion.div
               key={a}
               initial={{ opacity: 0, x: -12 }}
@@ -186,7 +206,8 @@ function Navegacion({ grupo, alNavegar }: { grupo: string; alNavegar?: () => voi
                       )}
                       aria-hidden
                     />
-                    <span className="relative">{texto}</span>
+                    <span className="relative flex-1">{texto}</span>
+                    {bloqueado && <Lock className="relative size-3.5 text-paper/40" aria-label="No incluido en su plan" />}
                   </>
                 )}
               </NavLink>
@@ -221,8 +242,9 @@ function Navegacion({ grupo, alNavegar }: { grupo: string; alNavegar?: () => voi
 }
 
 function NavegacionInferior({ alAbrirMenu }: { alAbrirMenu: () => void }) {
-  const usuario = useUsuario()
-  const enlaces = NAVEGACION[usuario.rol].slice(0, 4)
+  const enlaces = useEnlaces()
+    .filter((enlace) => !enlace.bloqueado)
+    .slice(0, 4)
 
   return (
     <nav
@@ -276,9 +298,11 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const campo = usuario.rol === 'Tecnico' || usuario.rol === 'Productor'
 
+  const enlaces = useEnlaces()
   const atajos = useMemo(
-    () => NAVEGACION[usuario.rol].map(({ a, texto, icono }) => ({ a, texto, icono })),
-    [usuario.rol],
+    () => enlaces.filter((enlace) => !enlace.bloqueado).map(({ a, texto, icono }) => ({ a, texto, icono })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enlaces.map((enlace) => enlace.a + enlace.bloqueado).join()],
   )
 
   useEffect(() => {

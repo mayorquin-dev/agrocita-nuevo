@@ -34,6 +34,23 @@ public class SuscripcionService(
         }
     }
 
+    public async Task<FuncionPlan> FuncionesAsync(CancellationToken ct) =>
+        (await VigenteAsync(ct))?.Plan?.Funciones ?? FuncionPlan.Ninguna;
+
+    public async Task ExigirFuncionAsync(FuncionPlan funcion, CancellationToken ct)
+    {
+        var plan = (await VigenteAsync(ct))?.Plan;
+
+        if (plan is null || !plan.Incluye(funcion))
+        {
+            var desde = (FuncionesPorPlan.Profesional & funcion) == funcion ? "Profesional" : "Empresarial";
+
+            throw new ForbiddenException(
+                $"Su plan {plan?.Nombre ?? "actual"} no incluye {FuncionesPorPlan.Etiqueta(funcion)}. " +
+                $"Está disponible desde el plan {desde}.");
+        }
+    }
+
     public async Task ExigirCupoDeTecnicosAsync(CancellationToken ct)
     {
         var plan = (await VigenteAsync(ct))?.Plan;

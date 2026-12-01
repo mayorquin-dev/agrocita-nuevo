@@ -98,6 +98,8 @@ public class RegistroProductorHandler(
                 usuario.Email,
                 Roles.Productor,
                 empresaId,
-                empresa.Nombre));
+                empresa.Nombre,
+                empresa.SuscripcionVigente()?.Plan?.Nombre,
+                FuncionesPorPlan.Nombres(empresa.SuscripcionVigente()?.Plan?.Funciones ?? FuncionPlan.Ninguna)));
     }
 }

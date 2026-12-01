@@ -79,7 +79,7 @@ public class InformePdfHandler(
         var informe = visita.Informe
             ?? throw new ConflictException("La visita todavía no tiene informe.");
 
-        var empresa = await empresas.FirstAsync(e => true, ct: ct)
+        var empresa = await empresas.FirstAsync(e => true, ["Suscripciones.Plan"], ct: ct)
             ?? throw new NotFoundException("La organización no existe.");
 
         var listaInspecciones = await inspecciones.ListAsync(
@@ -124,7 +124,8 @@ public class InformePdfHandler(
         }
 
         var firmaBytes = visita.FirmaArchivo is null ? null : await LeerAsync(visita.FirmaArchivo, ct);
-        var logo = empresa.LogoArchivo is null ? null : await LeerAsync(empresa.LogoArchivo, ct);
+        var conLogo = empresa.SuscripcionVigente()?.Plan?.Incluye(FuncionPlan.LogoPropio) == true;
+        var logo = empresa.LogoArchivo is null || !conLogo ? null : await LeerAsync(empresa.LogoArchivo, ct);
         var finca = visita.Solicitud!.Finca!;
         var hoy = Fechas.Hoy;
 

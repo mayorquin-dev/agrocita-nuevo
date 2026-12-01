@@ -18,6 +18,7 @@ import { inventarioApi, inventarioKeys } from '@/features/inventario/api'
 import { MisEntregas, MovimientoForm } from '@/features/inventario/InventarioPage'
 import { recetasApi, recetasKeys, TIPOS_PRODUCTO, visitasApi, visitasKeys } from './api'
 import type { Receta, VisitaDetalle } from './api'
+import { Funcionalidad, usePlan } from '@/shared/auth/plan'
 
 const UNIDADES = ['kg/mz', 'g/bomba', 'L/mz', 'ml/bomba', 'cc/L', 'g/planta', 'qq/mz', 'oz/mz']
 
@@ -58,7 +59,12 @@ const seguimientoSchema = z
 const INVALIDAR_RECETAS = [recetasKeys.todas, ['visitas', 'recetas'], ['trazabilidad']]
 
 function RecetaForm({ visita, alCerrar }: { visita: VisitaDetalle; alCerrar: () => void }) {
-  const insumos = useQuery({ queryKey: [...inventarioKeys.insumos, 'activos'], queryFn: () => inventarioApi.listar(true) })
+  const conInventario = usePlan().tiene('Inventario')
+  const insumos = useQuery({
+    queryKey: [...inventarioKeys.insumos, 'activos'],
+    queryFn: () => inventarioApi.listar(true),
+    enabled: conInventario,
+  })
 
   const form = useZodForm(recetaSchema, {
     insumoId: undefined,
@@ -278,6 +284,7 @@ export function RecetaItem({
   alSeguimiento: (receta: Receta) => void
 }) {
   const esAdmin = useUsuario().rol === 'AdminEmpresa'
+  const conInventario = usePlan().tiene('Inventario')
   const [entregando, setEntregando] = useState(false)
   const eliminar = useAccion({
     mutationFn: () => recetasApi.eliminar(receta.id),
@@ -340,7 +347,7 @@ export function RecetaItem({
             {receta.estado === 'Pendiente' ? '¿Se aplicó?' : 'Corregir'}
           </Button>
         )}
-        {esAdmin && receta.estado !== 'NoAplicada' && (
+        {esAdmin && conInventario && receta.estado !== 'NoAplicada' && (
           <Button tamano="sm" variante="secundario" icono={<Package className="size-3.5" />} onClick={() => setEntregando(true)}>
             Entregar insumo
           </Button>
@@ -482,9 +489,11 @@ export function RecetasPage() {
         <RecetasLista filtro={filtro} />
       </Card>
       {usuario.rol === 'Productor' && (
-        <div className="mt-6">
-          <MisEntregas />
-        </div>
+        <Funcionalidad funcion="Inventario">
+          <div className="mt-6">
+            <MisEntregas />
+          </div>
+        </Funcionalidad>
       )}
     </>
   )

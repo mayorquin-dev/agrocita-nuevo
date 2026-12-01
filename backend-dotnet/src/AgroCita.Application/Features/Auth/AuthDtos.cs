@@ -6,7 +6,9 @@ public record UsuarioActualDto(
     string Email,
     string Rol,
     int? EmpresaId,
-    string? EmpresaNombre);
+    string? EmpresaNombre,
+    string? Plan = null,
+    IReadOnlyList<string>? Funciones = null);
 
 public record AuthResponseDto(
     string Token,

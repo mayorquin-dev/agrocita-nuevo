@@ -1,3 +1,4 @@
+using AgroCita.API.Filters;
 using AgroCita.Application.Common.Models;
 using AgroCita.Application.Features.Auditoria;
 using AgroCita.Application.Features.Inventario;
@@ -9,6 +10,7 @@ namespace AgroCita.API.Controllers.Inventario;
 
 [ApiController]
 [Route("api/insumos")]
+[RequiereFuncion(FuncionPlan.Inventario)]
 public class InventarioController(InventarioHandler inventario) : ControllerBase
 {
     [HttpGet]
@@ -52,6 +54,7 @@ public class InventarioController(InventarioHandler inventario) : ControllerBase
 [ApiController]
 [Route("api/auditoria")]
 [Authorize(Roles = Permisos.Admin)]
+[RequiereFuncion(FuncionPlan.Auditoria)]
 public class AuditoriaController(AuditoriaHandler auditoria) : ControllerBase
 {
     [HttpGet]
@@ -60,6 +63,7 @@ public class AuditoriaController(AuditoriaHandler auditoria) : ControllerBase
         Ok(await auditoria.ListarAsync(filtro, ct));
 
     [HttpGet("excel")]
+    [RequiereFuncion(FuncionPlan.ExportarExcel)]
     public async Task<IActionResult> Excel([FromQuery] FiltroAuditoriaDto filtro, CancellationToken ct)
     {
         var contenido = await auditoria.ExcelAsync(filtro, ct);

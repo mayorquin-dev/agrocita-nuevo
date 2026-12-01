@@ -1,3 +1,4 @@
+using AgroCita.API.Filters;
 using AgroCita.Application.Features.Recetas;
 using AgroCita.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -7,6 +8,7 @@ namespace AgroCita.API.Controllers.Visitas;
 
 [ApiController]
 [Route("api")]
+[RequiereFuncion(FuncionPlan.Recetas)]
 public class RecetasController(RecetasHandler recetas) : ControllerBase
 {
     [HttpPost("visitas/{visitaId:int}/recetas")]

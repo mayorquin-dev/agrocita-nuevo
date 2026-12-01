@@ -18,6 +18,7 @@ import { EstadoBadge } from '@/shared/ui/Badge'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState, QueryView, Skeleton } from '@/shared/ui/feedback'
 import { Card, CardHeader, Contours, PageHeader, seguirCursor } from '@/shared/ui/layout'
+import { Funcionalidad } from '@/shared/auth/plan'
 
 function saludo(): string {
   const hora = new Date().getHours()
@@ -204,6 +205,7 @@ function InicioProductor() {
           </Card>
         </div>
 
+        <Funcionalidad funcion="Recetas">
         <Card className="overflow-hidden">
           <CardHeader
             titulo="Recetas por aplicar"
@@ -216,6 +218,7 @@ function InicioProductor() {
           />
           <RecetasLista filtro="pendientes" />
         </Card>
+        </Funcionalidad>
       </div>
     </>
   )
@@ -359,6 +362,7 @@ function InicioAdmin() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <Seguimientos />
+          <Funcionalidad funcion="Recetas">
           <Card className="overflow-hidden">
             <CardHeader
               titulo="Recetas vencidas"
@@ -371,6 +375,7 @@ function InicioAdmin() {
             />
             <RecetasLista filtro="vencidas" />
           </Card>
+          </Funcionalidad>
         </div>
       </div>
     </>

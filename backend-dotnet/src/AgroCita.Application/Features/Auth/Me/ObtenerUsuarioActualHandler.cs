@@ -14,7 +14,7 @@ public class ObtenerUsuarioActualHandler(
 
         var usuario = await usuarios.FirstAsync(
                 u => u.Id == usuarioId && u.Activo,
-                ["Rol", "Empresa"],
+                ["Rol", "Empresa.Suscripciones.Plan"],
                 sinFiltroEmpresa: true,
                 ct)
             ?? throw new NotFoundException("El usuario no existe.");
@@ -25,6 +25,8 @@ public class ObtenerUsuarioActualHandler(
             usuario.Email,
             usuario.Rol!.Nombre,
             usuario.EmpresaId,
-            usuario.Empresa?.Nombre);
+            usuario.Empresa?.Nombre,
+            usuario.Empresa?.SuscripcionVigente()?.Plan?.Nombre,
+            usuario.Empresa is null ? null : FuncionesPorPlan.Nombres(usuario.Empresa.SuscripcionVigente()?.Plan?.Funciones ?? FuncionPlan.Ninguna));
     }
 }

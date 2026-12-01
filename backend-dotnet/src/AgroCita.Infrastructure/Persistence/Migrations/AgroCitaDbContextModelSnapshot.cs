@@ -588,6 +588,9 @@ namespace AgroCita.Infrastructure.Persistence.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
+                    b.Property<int>("Funciones")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("MaxProductores")
                         .HasColumnType("integer");
 

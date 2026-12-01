@@ -12,6 +12,7 @@ export interface Plan {
   maxTecnicos: number | null
   maxProductores: number | null
   activo: boolean
+  funciones: string[]
 }
 
 export interface EmpresaResumen {
@@ -34,6 +35,7 @@ export const planSchema = z.object({
   maxTecnicos: limite('El máximo de técnicos debe ser mayor que 0.'),
   maxProductores: limite('El máximo de productores debe ser mayor que 0.'),
   activo: z.boolean(),
+  funciones: z.array(z.string()),
 })
 
 export type PlanValues = z.infer<typeof planSchema>

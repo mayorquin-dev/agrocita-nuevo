@@ -14,10 +14,12 @@ import { fincasApi, fincasKeys } from './api'
 import type { Cultivo } from './api'
 import { CultivoForm } from './CultivoForm'
 import { FincaForm } from './FincaForm'
+import { usePlan } from '@/shared/auth/plan'
 
 export function FincaDetallePage() {
   const id = Number(useParams().id)
   const { tieneRol } = useAuth()
+  const { tiene } = usePlan()
   const esProductor = tieneRol('Productor')
   const finca = useQuery({ queryKey: fincasKeys.detalle(id), queryFn: () => fincasApi.obtener(id) })
 
@@ -123,7 +125,7 @@ export function FincaDetallePage() {
                             </span>
                             <ChevronDown className={clsx('size-5 shrink-0 text-ink-faint transition', expandido && 'rotate-180')} aria-hidden />
                           </button>
-                          {(esProductor || tieneRol('AdminEmpresa')) && (
+                          {(esProductor || tieneRol('AdminEmpresa')) && tiene('Trazabilidad') && (
                             <Link
                               to={`/trazabilidad/${cultivo.id}`}
                               aria-label={`Trazabilidad de ${cultivo.nombre}`}

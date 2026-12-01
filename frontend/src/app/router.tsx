@@ -6,6 +6,8 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RegistroPage } from '@/features/auth/RegistroPage'
 import { rutaInicial, useUsuario } from '@/shared/auth/AuthContext'
 import type { Rol } from '@/shared/auth/session'
+import { RequireFuncion } from '@/shared/auth/plan'
+import type { Funcion } from '@/shared/auth/plan'
 import { GuestOnly, RequireAuth, RequireRole } from '@/shared/routing/guards'
 import { PantallaCargando } from '@/shared/ui/feedback'
 
@@ -17,6 +19,10 @@ function Portada() {
 
 function soloPara(roles: Rol[], children: RouteObject[]): RouteObject {
   return { element: <RequireRole roles={roles} />, children }
+}
+
+function conFuncion(funcion: Funcion, children: RouteObject[]): RouteObject {
+  return { element: <RequireFuncion funcion={funcion} />, children }
 }
 
 export const router = createBrowserRouter([
@@ -44,7 +50,9 @@ export const router = createBrowserRouter([
                 { path: '/', lazy: () => import('@/features/inicio/InicioPage').then((m) => ({ Component: m.InicioPage })) },
                 { path: '/fincas/:id', lazy: () => import('@/features/fincas/FincaDetallePage').then((m) => ({ Component: m.FincaDetallePage })) },
                 { path: '/visitas/:id', lazy: () => import('@/features/visitas/VisitaDetallePage').then((m) => ({ Component: m.VisitaDetallePage })) },
-                { path: '/recetas', lazy: () => import('@/features/visitas/Recetas').then((m) => ({ Component: m.RecetasPage })) },
+                conFuncion('Recetas', [
+                  { path: '/recetas', lazy: () => import('@/features/visitas/Recetas').then((m) => ({ Component: m.RecetasPage })) },
+                ]),
               ]),
               soloPara(['Productor'], [
                 { path: '/fincas', lazy: () => import('@/features/fincas/FincasPage').then((m) => ({ Component: m.FincasPage })) },
@@ -57,17 +65,25 @@ export const router = createBrowserRouter([
                   path: '/solicitudes/:id',
                   lazy: () => import('@/features/solicitudes/SolicitudDetallePage').then((m) => ({ Component: m.SolicitudDetallePage })),
                 },
-                { path: '/trazabilidad', lazy: () => import('@/features/trazabilidad/TrazabilidadPage').then((m) => ({ Component: m.TrazabilidadPage })) },
-                {
-                  path: '/trazabilidad/:cultivoId',
-                  lazy: () => import('@/features/trazabilidad/TrazabilidadPage').then((m) => ({ Component: m.TrazabilidadPage })),
-                },
+                conFuncion('Trazabilidad', [
+                  { path: '/trazabilidad', lazy: () => import('@/features/trazabilidad/TrazabilidadPage').then((m) => ({ Component: m.TrazabilidadPage })) },
+                  {
+                    path: '/trazabilidad/:cultivoId',
+                    lazy: () => import('@/features/trazabilidad/TrazabilidadPage').then((m) => ({ Component: m.TrazabilidadPage })),
+                  },
+                ]),
               ]),
               soloPara(['AdminEmpresa'], [
                 { path: '/agenda', lazy: () => import('@/features/visitas/AgendaPage').then((m) => ({ Component: m.AgendaPage })) },
-                { path: '/indicadores', lazy: () => import('@/features/indicadores/IndicadoresPage').then((m) => ({ Component: m.IndicadoresPage })) },
-                { path: '/inventario', lazy: () => import('@/features/inventario/InventarioPage').then((m) => ({ Component: m.InventarioPage })) },
-                { path: '/auditoria', lazy: () => import('@/features/auditoria/AuditoriaPage').then((m) => ({ Component: m.AuditoriaPage })) },
+                conFuncion('Indicadores', [
+                  { path: '/indicadores', lazy: () => import('@/features/indicadores/IndicadoresPage').then((m) => ({ Component: m.IndicadoresPage })) },
+                ]),
+                conFuncion('Inventario', [
+                  { path: '/inventario', lazy: () => import('@/features/inventario/InventarioPage').then((m) => ({ Component: m.InventarioPage })) },
+                ]),
+                conFuncion('Auditoria', [
+                  { path: '/auditoria', lazy: () => import('@/features/auditoria/AuditoriaPage').then((m) => ({ Component: m.AuditoriaPage })) },
+                ]),
                 { path: '/productores', lazy: () => import('@/features/productores/ProductoresPage').then((m) => ({ Component: m.ProductoresPage })) },
                 {
                   path: '/productores/:id',

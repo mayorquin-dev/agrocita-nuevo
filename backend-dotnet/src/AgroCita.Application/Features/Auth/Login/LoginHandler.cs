@@ -1,3 +1,4 @@
+using AgroCita.Domain.Entities;
 using AgroCita.Application.Common.Interfaces;
 using FluentValidation;
 
@@ -65,6 +66,8 @@ public class LoginHandler
                 user.Email,
                 user.Role,
                 user.CompanyId,
-                user.CompanyName));
+                user.CompanyName,
+                user.PlanNombre,
+                user.CompanyId is null ? null : FuncionesPorPlan.Nombres(user.Funciones)));
     }
 }

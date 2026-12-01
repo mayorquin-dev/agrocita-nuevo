@@ -45,7 +45,8 @@ public static class DbInitializer
                 PrecioMensual = 1200,
                 MaxTecnicos = 3,
                 MaxProductores = 100,
-                Activo = true
+                Activo = true,
+                Funciones = FuncionesPorPlan.Basico
             },
             new Plan
             {
@@ -54,14 +55,16 @@ public static class DbInitializer
                 PrecioMensual = 2800,
                 MaxTecnicos = 10,
                 MaxProductores = 500,
-                Activo = true
+                Activo = true,
+                Funciones = FuncionesPorPlan.Profesional
             },
             new Plan
             {
                 Nombre = "Empresarial",
                 Descripcion = "Técnicos y productores ilimitados",
                 PrecioMensual = 5500,
-                Activo = true
+                Activo = true,
+                Funciones = FuncionesPorPlan.Empresarial
             });
 
         await db.SaveChangesAsync();
@@ -96,7 +99,7 @@ public static class DbInitializer
         var agroConsulta = Empresa(
             "AgroConsulta", "08019999123456", "contacto@agroconsulta.hn", "22334455",
             "Col. Palmira, Tegucigalpa", "AGROCONSU001",
-            planes.First(p => p.Nombre == "Profesional"), hoy);
+            planes.First(p => p.Nombre == "Empresarial"), hoy);
 
         var agroServicios = Empresa(
             "AgroServicios", "05019999654321", "contacto@agroservicios.hn", "25506677",

@@ -33,6 +33,7 @@ import { InformePdfAcciones } from './InformePdf'
 import { EvidenciasCard } from './Evidencias'
 import { RecetasCard } from './Recetas'
 import { CancelarVisitaForm, ReprogramarForm } from './VisitaForms'
+import { Funcionalidad } from '@/shared/auth/plan'
 
 type ModalActivo = 'cancelar' | 'reprogramar' | 'inspeccion' | 'recomendacion' | 'aplicacion' | 'informe' | 'cerrar' | null
 
@@ -302,7 +303,9 @@ function Contenido({ visita }: { visita: VisitaDetalle }) {
         {visita.estado !== 'Pendiente' && visita.estado !== 'Confirmada' && (
           <>
             <EvidenciasCard visita={visita} puedeRegistrar={esTecnico && visita.estado === 'EnProceso'} />
-            <RecetasCard visita={visita} />
+            <Funcionalidad funcion="Recetas">
+              <RecetasCard visita={visita} />
+            </Funcionalidad>
           </>
         )}
 
@@ -310,7 +313,11 @@ function Contenido({ visita }: { visita: VisitaDetalle }) {
 
         {esAdmin && <Reprogramaciones visitaId={visita.id} />}
 
-        {esAdmin && <HistorialCambios entidad="Visita" entidadId={visita.id} />}
+        {esAdmin && (
+          <Funcionalidad funcion="Auditoria">
+            <HistorialCambios entidad="Visita" entidadId={visita.id} />
+          </Funcionalidad>
+        )}
       </div>
 
       {modal === 'cancelar' && <CancelarVisitaForm visita={visita} alCerrar={() => setModal(null)} />}

@@ -192,7 +192,7 @@ Endpoints agregados con las evidencias de campo, la firma, las recetas, el inven
 | CambiarEstadoVisitaDto | estado (Pendiente, Confirmada, En proceso, Completada o Cancelada), motivo (requerido al cancelar) |
 | ReprogramarVisitaDto | nuevaFecha (futura y sin cruce), motivo (requerido) |
 | CrearInformeDto | observaciones, diagnostico y recomendaciones (requeridos). Solo si la visita está En proceso o Completada |
-| PlanRequestDto | nombre (único), descripcion, precioMensual (mayor que 0), maxTecnicos, maxProductores (vacío = ilimitado), activo |
+| PlanRequestDto | nombre (único), descripcion, precioMensual (mayor que 0), maxTecnicos, maxProductores (vacío = ilimitado), activo, funciones (opcional: `Recetas`, `Indicadores`, `Trazabilidad`, `ExportarExcel`, `LogoPropio`, `Inventario`, `Auditoria`) |
 | CrearEmpresaDto | nombre, rtn (14 dígitos, único), email, telefono, direccion, planId, admin: { nombre, email, password } |
 | AsignarPlanDto | planId, fechaInicio, fechaFin (opcional, posterior al inicio) |
 | CambiarEstadoSuscripcionDto | estado (Activa, Vencida, Suspendida o Cancelada) |
@@ -208,7 +208,7 @@ Endpoints agregados con las evidencias de campo, la firma, las recetas, el inven
 | DTO | Campos |
 |---|---|
 | AuthResponseDto | token, expiraEn, usuario: UsuarioActualDto |
-| UsuarioActualDto | id, nombre, email, rol, empresaId, empresaNombre |
+| UsuarioActualDto | id, nombre, email, rol, empresaId, empresaNombre, plan, funciones (nombres de las funciones del plan; `null` para el SuperAdmin) |
 | ProductorDto | id, nombre, apellido, dni, telefono, direccion, email |
 | ProductorResumenDto | id, nombreCompleto, dni, telefono, cantidadFincas |
 | ProductorDetalleDto | datos de ProductorDto + fincas: FincaDto[] |
@@ -233,7 +233,7 @@ Endpoints agregados con las evidencias de campo, la firma, las recetas, el inven
 | InformeDto | id, visitaId, fecha, tecnico, observaciones, diagnostico, recomendaciones, inspecciones: InspeccionDto[] |
 | InformeResumenDto | id, visitaId, fecha, finca, tecnico |
 | HistorialDto | finca, cultivo, visitas[], inspecciones[], recomendaciones[], aplicaciones[] |
-| PlanDto | id, nombre, descripcion, precioMensual, maxTecnicos, maxProductores, activo |
+| PlanDto | id, nombre, descripcion, precioMensual, maxTecnicos, maxProductores, activo, funciones |
 | EmpresaResumenDto | id, nombre, rtn, plan, estadoSuscripcion |
 | SuscripcionDto | id, empresa, plan, fechaInicio, fechaFin, estado |
 | EvidenciaDto | id, visitaId, cultivo, descripcion, contentType, tamanoBytes, latitud, longitud, precisionMetros, fechaCaptura, fechaRegistro, subidoPor |
@@ -246,3 +246,16 @@ Endpoints agregados con las evidencias de campo, la firma, las recetas, el inven
 | RegistroAuditoriaDto | id, fecha, usuario, rol, entidad, entidadId, accion (Creado, Modificado o Eliminado), cambios (campo: antes → después) |
 | ResultadoBusquedaDto | tipo, id, titulo, subtitulo, ruta, fecha, estado |
 | Paginado<T> | items: T[], total, pagina, tamano |
+
+## Funciones por plan
+
+Las rutas de recetas, indicadores, trazabilidad, exportación a Excel, logo, inventario y auditoría exigen que el plan
+de la organización incluya la función. Si no la incluye, responden **403** con un mensaje como
+"Su plan Básico no incluye los indicadores. Está disponible desde el plan Profesional.".
+Asociar un insumo a una receta (`insumoId`) exige la función `Inventario`, y el logo solo se imprime en el PDF con `LogoPropio`.
+
+| Plan | Funciones |
+|---|---|
+| Básico | — |
+| Profesional | Recetas, Indicadores, Trazabilidad, ExportarExcel, LogoPropio |
+| Empresarial | Las del Profesional + Inventario, Auditoria |

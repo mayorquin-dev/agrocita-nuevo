@@ -12,6 +12,7 @@ import { Input } from '@/shared/ui/Field'
 import { EmptyState, ErrorPanel, Skeleton } from '@/shared/ui/feedback'
 import { Card, CardHeader, PageHeader, Segmented } from '@/shared/ui/layout'
 import { useToast } from '@/shared/ui/Toast'
+import { Funcionalidad } from '@/shared/auth/plan'
 
 interface Indicadores {
   desde: string
@@ -175,9 +176,11 @@ export function IndicadoresPage() {
         }
         descripcion="Tiempos de respuesta, trabajo por técnico, cumplimiento de recetas y dónde se concentran los problemas."
         acciones={
-          <Button variante="secundario" icono={<FileSpreadsheet className="size-4" />} cargando={descargando} disabled={!rangoValido} onClick={() => void exportar()}>
-            Exportar a Excel
-          </Button>
+          <Funcionalidad funcion="ExportarExcel">
+            <Button variante="secundario" icono={<FileSpreadsheet className="size-4" />} cargando={descargando} disabled={!rangoValido} onClick={() => void exportar()}>
+              Exportar a Excel
+            </Button>
+          </Funcionalidad>
         }
       />
 

@@ -32,6 +32,7 @@ import { Input, Select } from '@/shared/ui/Field'
 import { EmptyState, QueryView } from '@/shared/ui/feedback'
 import { Card, CardHeader, Dato, PageHeader } from '@/shared/ui/layout'
 import { useToast } from '@/shared/ui/Toast'
+import { Funcionalidad } from '@/shared/auth/plan'
 
 interface Trazabilidad {
   lote: {
@@ -231,14 +232,16 @@ function Reporte({ cultivoId }: { cultivoId: number }) {
                 <Button variante="secundario" icono={<Printer className="size-4" />} onClick={() => window.print()}>
                   Imprimir / PDF
                 </Button>
-                <Button
-                  variante="secundario"
-                  icono={<FileSpreadsheet className="size-4" />}
-                  cargando={descargando}
-                  onClick={() => void exportar(`trazabilidad-${lote.finca.nombre}-${lote.nombre}.xlsx`.replace(/\s+/g, '-').toLowerCase())}
-                >
-                  Excel
-                </Button>
+                <Funcionalidad funcion="ExportarExcel">
+                  <Button
+                    variante="secundario"
+                    icono={<FileSpreadsheet className="size-4" />}
+                    cargando={descargando}
+                    onClick={() => void exportar(`trazabilidad-${lote.finca.nombre}-${lote.nombre}.xlsx`.replace(/\s+/g, '-').toLowerCase())}
+                  >
+                    Excel
+                  </Button>
+                </Funcionalidad>
               </div>
             }
           />

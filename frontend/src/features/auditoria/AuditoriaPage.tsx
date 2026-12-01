@@ -12,6 +12,7 @@ import { useToast } from '@/shared/ui/Toast'
 import { auditoriaApi, auditoriaKeys, ENTIDADES } from './api'
 import type { AccionAuditoria, FiltroAuditoria } from './api'
 import { RegistroAuditoriaItem } from './HistorialCambios'
+import { Funcionalidad } from '@/shared/auth/plan'
 
 const TAMANO = 25
 
@@ -53,9 +54,11 @@ export function AuditoriaPage() {
         }
         descripcion="Cada alta, modificación y eliminación queda registrada con su autor, la fecha y el valor anterior y nuevo de cada campo. Las contraseñas nunca se guardan."
         acciones={
-          <Button variante="secundario" icono={<FileSpreadsheet className="size-4" />} cargando={descargando} disabled={!rangoValido} onClick={() => void exportar()}>
-            Exportar a Excel
-          </Button>
+          <Funcionalidad funcion="ExportarExcel">
+            <Button variante="secundario" icono={<FileSpreadsheet className="size-4" />} cargando={descargando} disabled={!rangoValido} onClick={() => void exportar()}>
+              Exportar a Excel
+            </Button>
+          </Funcionalidad>
         }
       />
 

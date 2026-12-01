@@ -7,6 +7,8 @@ export interface UsuarioActual {
   rol: Rol
   empresaId: number | null
   empresaNombre: string | null
+  plan?: string | null
+  funciones?: string[] | null
 }
 
 export interface Sesion {

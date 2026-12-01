@@ -12,6 +12,7 @@ public class RecetasHandler(
     ActorActual actor,
     IRepository<Prescription> recetas,
     IRepository<Supply> insumos,
+    SuscripcionService suscripcion,
     IUnitOfWork unitOfWork,
     IValidator<CrearRecetaDto> crearValidator,
     IValidator<SeguimientoRecetaDto> seguimientoValidator)
@@ -30,6 +31,11 @@ public class RecetasHandler(
         if (visita.Solicitud!.Cultivos.All(c => c.CultivoId != dto.CultivoId))
         {
             throw Errores.Campo(nameof(dto.CultivoId), "El cultivo no pertenece a esta visita.");
+        }
+
+        if (dto.InsumoId is not null)
+        {
+            await suscripcion.ExigirFuncionAsync(FuncionPlan.Inventario, ct);
         }
 
         if (dto.InsumoId is int insumoId &&

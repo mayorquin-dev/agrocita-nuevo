@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { Pencil, Plus } from 'lucide-react'
+import { Check, Lock, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { FUNCIONES } from '@/shared/auth/plan'
 import { comoNumero, comoTextoOpcional, useZodForm } from '@/shared/forms/zod'
 import { useFormMutation } from '@/shared/forms/mutations'
 import { formato } from '@/shared/lib/format'
@@ -21,6 +22,7 @@ function PlanForm({ plan, alCerrar }: { plan?: Plan; alCerrar: () => void }) {
     maxTecnicos: plan?.maxTecnicos ?? undefined,
     maxProductores: plan?.maxProductores ?? undefined,
     activo: plan?.activo ?? true,
+    funciones: plan?.funciones ?? [],
   })
 
   const { enviar, errorGeneral, cargando } = useFormMutation(form, {
@@ -72,6 +74,20 @@ function PlanForm({ plan, alCerrar }: { plan?: Plan; alCerrar: () => void }) {
             {...register('maxProductores', comoNumero)}
           />
         </div>
+        <fieldset className="rounded-xl border border-line bg-card/60 px-3.5 py-3">
+          <legend className="px-1 text-sm font-semibold">Funciones incluidas</legend>
+          <p className="mb-2 text-[12.5px] text-ink-soft">
+            Todos los planes traen usuarios, fincas, solicitudes, agenda, visitas, inspecciones, fotos, firma, informes PDF y búsqueda.
+          </p>
+          <div className="grid gap-1.5 sm:grid-cols-2">
+            {FUNCIONES.map((funcion) => (
+              <label key={funcion.clave} className="flex cursor-pointer items-center gap-2.5 text-sm">
+                <input type="checkbox" value={funcion.clave} className="size-4 accent-forest" {...register('funciones')} />
+                {funcion.texto}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-card/60 px-3.5 py-3 text-sm font-medium">
           <input type="checkbox" className="size-4 accent-forest" {...register('activo')} />
           Plan disponible para nuevas organizaciones
@@ -98,7 +114,7 @@ export function PlanesPage() {
       <PageHeader
         seccion="AgroCita · SaaS"
         titulo="Planes de suscripción"
-        descripcion="Precio y límites de técnicos y productores de cada plan."
+        descripcion="Precio, límites de técnicos y productores y funciones de cada plan."
         acciones={
           <Button icono={<Plus className="size-4" />} onClick={() => setFormulario({})}>
             Nuevo plan
@@ -134,7 +150,18 @@ export function PlanesPage() {
                       <dd className="mt-1 font-mono text-lg">{plan.maxProductores ?? '∞'}</dd>
                     </div>
                   </dl>
-                  <div className="mt-5">
+                  <ul className="mt-4 grid gap-1.5 border-t border-line-soft pt-4 text-[13.5px]" aria-label={`Funciones del plan ${plan.nombre}`}>
+                    {FUNCIONES.map((funcion) => {
+                      const incluida = plan.funciones.includes(funcion.clave)
+                      return (
+                        <li key={funcion.clave} className={incluida ? 'flex items-center gap-2' : 'flex items-center gap-2 text-ink-faint line-through'}>
+                          {incluida ? <Check className="size-4 text-forest-light" aria-hidden /> : <Lock className="size-3.5" aria-hidden />}
+                          {funcion.texto}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  <div className="mt-auto pt-5">
                     <Button tamano="sm" variante="secundario" icono={<Pencil className="size-3.5" />} onClick={() => setFormulario({ plan })}>
                       Editar
                     </Button>

@@ -1,3 +1,4 @@
+using AgroCita.Domain.Entities;
 using AgroCita.Application.Features.Auth.Login;
 using AgroCita.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +31,12 @@ public class AuthenticationRepository : IAuthenticationRepository
                 Role = user.Rol!.Nombre,
                 CompanyId = user.EmpresaId,
                 CompanyName = user.Empresa != null ? user.Empresa.Nombre : null,
+                PlanNombre = user.Empresa != null
+                    ? user.Empresa.Suscripciones.OrderByDescending(s => s.Id).Select(s => s.Plan!.Nombre).FirstOrDefault()
+                    : null,
+                Funciones = user.Empresa != null
+                    ? user.Empresa.Suscripciones.OrderByDescending(s => s.Id).Select(s => s.Plan!.Funciones).FirstOrDefault()
+                    : FuncionPlan.Ninguna,
                 IsActive = user.Activo
             })
             .FirstOrDefaultAsync(cancellationToken);

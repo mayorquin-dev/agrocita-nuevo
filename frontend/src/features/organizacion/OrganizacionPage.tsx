@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Copy, ImageIcon, RefreshCw, Trash2, Upload } from 'lucide-react'
+import clsx from 'clsx'
+import { Check, Copy, ImageIcon, Lock, RefreshCw, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useArchivoProtegido } from '@/shared/api/archivos'
 import { useAccion } from '@/shared/forms/mutations'
@@ -10,6 +11,7 @@ import { QueryView } from '@/shared/ui/feedback'
 import { Card, CardHeader, Contours, Dato, PageHeader } from '@/shared/ui/layout'
 import { Modal, ModalActions } from '@/shared/ui/Modal'
 import { organizacionApi, organizacionKeys } from './api'
+import { FUNCIONES, FuncionBloqueada, usePlan } from '@/shared/auth/plan'
 
 function CodigoInvitacion({ codigo }: { codigo: string }) {
   const [copiado, setCopiado] = useState(false)
@@ -136,6 +138,7 @@ function LogoEmpresa({ tieneLogo }: { tieneLogo: boolean }) {
 export function OrganizacionPage() {
   const empresa = useQuery({ queryKey: organizacionKeys.empresa, queryFn: organizacionApi.empresa })
   const suscripcion = useQuery({ queryKey: organizacionKeys.suscripcion, queryFn: organizacionApi.suscripcion })
+  const { tiene } = usePlan()
 
   return (
     <>
@@ -190,6 +193,19 @@ export function OrganizacionPage() {
                             {plan.fechaFin ? formato.fecha(plan.fechaFin) : 'Sin vencimiento'}
                           </Dato>
                         </dl>
+                        <ul className="mt-5 grid gap-1.5 border-t border-line-soft pt-5 text-[13.5px]" aria-label="Funciones del plan">
+                          {FUNCIONES.map((funcion) => (
+                            <li key={funcion.clave} className={clsx('flex items-center gap-2', !tiene(funcion.clave) && 'text-ink-faint')}>
+                              {tiene(funcion.clave) ? (
+                                <Check className="size-4 text-forest-light" aria-label="Incluida" />
+                              ) : (
+                                <Lock className="size-3.5" aria-label="No incluida" />
+                              )}
+                              {funcion.texto}
+                              {!tiene(funcion.clave) && <span className="font-mono text-[11px]">· plan {funcion.desde}</span>}
+                            </li>
+                          ))}
+                        </ul>
                         {plan.estado !== 'Activa' && (
                           <p className="mt-5 rounded-xl border border-clay/40 bg-clay-soft/40 px-4 py-3 text-sm text-clay">
                             Tu organización no puede operar hasta regularizar la suscripción. Contacta al equipo de AgroCita.
@@ -202,7 +218,16 @@ export function OrganizacionPage() {
               </Card>
             </div>
 
-            <LogoEmpresa tieneLogo={datos.tieneLogo} />
+            {tiene('LogoPropio') ? (
+              <LogoEmpresa tieneLogo={datos.tieneLogo} />
+            ) : (
+              <Card>
+                <CardHeader titulo="Logo" numero="03" descripcion="Se imprime en el encabezado de los informes PDF que reciben los productores." />
+                <div className="p-5 md:p-6">
+                  <FuncionBloqueada funcion="LogoPropio" compacto />
+                </div>
+              </Card>
+            )}
           </div>
         )}
       </QueryView>

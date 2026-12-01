@@ -213,5 +213,10 @@ public class AdminHandler(
         plan.MaxTecnicos = dto.MaxTecnicos;
         plan.MaxProductores = dto.MaxProductores;
         plan.Activo = dto.Activo ?? true;
+
+        if (dto.Funciones is not null)
+        {
+            plan.Funciones = FuncionesPorPlan.DesdeNombres(dto.Funciones);
+        }
     }
 }

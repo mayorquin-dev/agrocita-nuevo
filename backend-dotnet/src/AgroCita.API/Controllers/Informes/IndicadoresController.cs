@@ -1,3 +1,5 @@
+using AgroCita.Domain.Entities;
+using AgroCita.API.Filters;
 using AgroCita.Application.Features.Busqueda;
 using AgroCita.Application.Features.Indicadores;
 using AgroCita.Application.Features.Trazabilidad;
@@ -14,6 +16,7 @@ internal static class TiposArchivo
 [ApiController]
 [Route("api/indicadores")]
 [Authorize(Roles = Permisos.Admin)]
+[RequiereFuncion(FuncionPlan.Indicadores)]
 public class IndicadoresController(IndicadoresHandler indicadores) : ControllerBase
 {
     [HttpGet]
@@ -22,6 +25,7 @@ public class IndicadoresController(IndicadoresHandler indicadores) : ControllerB
         Ok(await indicadores.ObtenerAsync(desde, hasta, ct));
 
     [HttpGet("excel")]
+    [RequiereFuncion(FuncionPlan.ExportarExcel)]
     public async Task<IActionResult> Excel(
         [FromQuery] DateOnly? desde, [FromQuery] DateOnly? hasta, CancellationToken ct)
     {
@@ -34,6 +38,7 @@ public class IndicadoresController(IndicadoresHandler indicadores) : ControllerB
 [ApiController]
 [Route("api/trazabilidad")]
 [Authorize(Roles = Permisos.AdminOProductor)]
+[RequiereFuncion(FuncionPlan.Trazabilidad)]
 public class TrazabilidadController(TrazabilidadHandler trazabilidad) : ControllerBase
 {
     [HttpGet("cultivos/{cultivoId:int}")]
@@ -42,6 +47,7 @@ public class TrazabilidadController(TrazabilidadHandler trazabilidad) : Controll
         Ok(await trazabilidad.ObtenerAsync(cultivoId, desde, hasta, ct));
 
     [HttpGet("cultivos/{cultivoId:int}/excel")]
+    [RequiereFuncion(FuncionPlan.ExportarExcel)]
     public async Task<IActionResult> Excel(
         int cultivoId, [FromQuery] DateOnly? desde, [FromQuery] DateOnly? hasta, CancellationToken ct)
     {

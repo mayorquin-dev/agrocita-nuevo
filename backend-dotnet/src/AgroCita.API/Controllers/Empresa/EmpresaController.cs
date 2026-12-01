@@ -1,3 +1,4 @@
+using AgroCita.Domain.Entities;
 using AgroCita.API.Filters;
 using AgroCita.Application.Features.Empresa;
 using Microsoft.AspNetCore.Authorization;
@@ -25,6 +26,7 @@ public class EmpresaController(EmpresaHandler empresa) : ControllerBase
         Ok(await empresa.ObtenerSuscripcionAsync(ct));
 
     [HttpPost("logo")]
+    [RequiereFuncion(FuncionPlan.LogoPropio)]
     [RequestSizeLimit(EmpresaHandler.LogoMaximo + 512 * 1024)]
     public async Task<ActionResult<EmpresaDto>> SubirLogo(IFormFile? archivo, CancellationToken ct)
     {
@@ -34,6 +36,7 @@ public class EmpresaController(EmpresaHandler empresa) : ControllerBase
     }
 
     [HttpDelete("logo")]
+    [RequiereFuncion(FuncionPlan.LogoPropio)]
     public async Task<ActionResult<EmpresaDto>> EliminarLogo(CancellationToken ct) =>
         Ok(await empresa.EliminarLogoAsync(ct));
 }
