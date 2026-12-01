@@ -452,6 +452,11 @@ for (const org of aRecorrer) {
       await pdf.saveAs(path.join(salida, org.carpeta, `informe-${org.carpeta}.pdf`))
       await captura(page, org, 'productor-informe', 'Informe y PDF', `Descarga ${pdf.suggestedFilename()}.`)
 
+      await page.goto('/solicitudes')
+      await expect(page.getByText(org.motivo).first()).toBeVisible()
+      await expect(page.locator('tr, li, a').filter({ hasText: org.motivo }).first().getByText(/^atendida$/i)).toBeVisible()
+      await captura(page, org, 'productor-solicitudes', 'La solicitud quedó atendida', 'Al cerrarse la visita con firma, la solicitud pasa sola a "Atendida".')
+
       if (incluyeRecetas) {
         await page.goto('/recetas')
         await page.getByRole('button', { name: '¿Se aplicó?' }).first().click()
@@ -501,8 +506,8 @@ for (const org of aRecorrer) {
         await captura(page, org, 'plan-de-manejo', 'Plan de manejo', 'Recetas de la organización con su seguimiento.')
 
         if (incluyeInventario) {
-          await page.goto('/recetas')
-          await page.getByRole('tab', { name: 'Todas' }).click()
+          // Entrega el insumo de la receta de esta misma visita.
+          await page.goto(visitaUrl)
           await page.getByRole('button', { name: 'Entregar insumo' }).first().click()
           const modal = page.getByRole('dialog')
           await modal.getByLabel('Cantidad').fill('1')
@@ -526,6 +531,15 @@ for (const org of aRecorrer) {
         }
       }
       void solicitudUrl
+    })
+
+    test('7. El productor ve los insumos que recibió', async ({ page }) => {
+      test.skip(!incluyeInventario, 'Solo el plan Empresarial incluye inventario.')
+      await entrar(page, productor)
+      await page.goto('/recetas')
+      await expect(page.getByText('Insumos recibidos')).toBeVisible()
+      await expect(page.getByText(org.receta.producto).last()).toBeVisible()
+      await captura(page, org, 'productor-insumos', 'Insumos recibidos', `El productor ve la entrega de ${org.receta.producto} ligada a su receta.`)
     })
   })
 }

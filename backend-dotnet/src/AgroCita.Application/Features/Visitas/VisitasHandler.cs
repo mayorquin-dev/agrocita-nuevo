@@ -54,6 +54,12 @@ public class VisitasHandler(
         visita.FechaSeguimiento = dto.DiasSeguimiento is int dias ? Fechas.Hoy.AddDays(dias) : null;
         visita.Estado = VisitStatus.Completada;
 
+        // Con la visita cerrada y firmada, la solicitud que la originó queda atendida.
+        if (visita.Solicitud is { Estado: AssistanceRequestStatus.Pendiente or AssistanceRequestStatus.EnAtencion } solicitud)
+        {
+            solicitud.Estado = AssistanceRequestStatus.Atendida;
+        }
+
         try
         {
             await unitOfWork.SaveChangesAsync(ct);

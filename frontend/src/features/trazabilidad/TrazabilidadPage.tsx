@@ -120,9 +120,14 @@ function Selector() {
     enabled: esAdmin && Boolean(productorId),
   })
   const misFincas = useQuery({ queryKey: fincasKeys.todas, queryFn: fincasApi.listar, enabled: !esAdmin })
-  const finca = useQuery({ queryKey: fincasKeys.detalle(fincaId ?? 0), queryFn: () => fincasApi.obtener(fincaId!), enabled: Boolean(fincaId) })
-
   const fincas = esAdmin ? productor.data?.fincas : misFincas.data
+  // Con una sola finca no hace falta elegirla: se muestran sus lotes de una vez.
+  const fincaElegida = fincaId ?? (fincas?.length === 1 ? fincas[0].id : undefined)
+  const finca = useQuery({
+    queryKey: fincasKeys.detalle(fincaElegida ?? 0),
+    queryFn: () => fincasApi.obtener(fincaElegida!),
+    enabled: Boolean(fincaElegida),
+  })
 
   return (
     <Card className="animate-rise max-w-3xl">
@@ -148,7 +153,7 @@ function Selector() {
         <Select
           etiqueta="Finca"
           disabled={!fincas}
-          value={fincaId ?? ''}
+          value={fincaElegida ?? ''}
           onChange={(e) => setFincaId(e.target.value ? Number(e.target.value) : undefined)}
         >
           <option value="">Selecciona…</option>
