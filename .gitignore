@@ -20,3 +20,6 @@
 Thumbs.db
 # Archivo intermedio del ERD
 docs/*.dot
+
+# Salida del recorrido por planes (capturas, PDF, Excel)
+e2e/recorrido-salida/

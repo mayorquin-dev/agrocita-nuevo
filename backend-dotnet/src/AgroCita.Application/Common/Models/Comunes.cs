@@ -23,7 +23,10 @@ public static class Fechas
 
     public static DateTime Ahora => DateTime.UtcNow;
 
-    public static DateOnly Hoy => DateOnly.FromDateTime(DateTime.UtcNow + DesfaseHonduras);
+    public static DateOnly Hoy => DiaEnHonduras(DateTime.UtcNow);
+
+    /// <summary>Día del calendario en Honduras de un instante guardado en UTC.</summary>
+    public static DateOnly DiaEnHonduras(DateTime fechaUtc) => DateOnly.FromDateTime(fechaUtc.AUtc() + DesfaseHonduras);
 
     public static DateTime AUtc(this DateTime fecha) => fecha.Kind switch
     {

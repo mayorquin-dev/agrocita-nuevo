@@ -110,7 +110,7 @@ public class RecetasHandler(
 
         await actor.VisitaAsync(receta.VisitaId, true, ct);
 
-        if (dto.Estado == PrescriptionStatus.Aplicada && dto.FechaAplicacionReal < DateOnly.FromDateTime(receta.FechaCreacion))
+        if (dto.Estado == PrescriptionStatus.Aplicada && dto.FechaAplicacionReal < Fechas.DiaEnHonduras(receta.FechaCreacion))
         {
             throw Errores.Campo(
                 nameof(dto.FechaAplicacionReal),
