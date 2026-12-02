@@ -33,6 +33,7 @@ import { EmptyState, QueryView } from '@/shared/ui/feedback'
 import { Card, CardHeader, Dato, PageHeader } from '@/shared/ui/layout'
 import { useToast } from '@/shared/ui/Toast'
 import { Funcionalidad } from '@/shared/auth/plan'
+import { DataTable } from '@/shared/ui/Table'
 
 interface Trazabilidad {
   lote: {
@@ -347,38 +348,34 @@ function Reporte({ cultivoId }: { cultivoId: number }) {
               {productos.length === 0 ? (
                 <p className="px-5 py-6 text-[14px] text-ink-faint md:px-6">Sin productos registrados en el periodo.</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left text-[14px]">
-                    <thead>
-                      <tr className="border-b border-line bg-paper/60">
-                        {['Producto', 'Dosis', 'Indicado', 'Aplicado', 'Estado', 'Responsable'].map((titulo) => (
-                          <th key={titulo} scope="col" className="eyebrow px-5 py-3 md:px-6">
-                            {titulo}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {productos.map((p, i) => (
-                        <tr key={`${p.producto}-${i}`} className="border-b border-line-soft last:border-0">
-                          <td className="px-5 py-3 md:px-6">
-                            <span className="font-semibold">{p.producto}</span>
-                            <span className="block text-[12.5px] text-ink-soft">
-                              {p.tipo} · {p.origen}
-                            </span>
-                          </td>
-                          <td className="px-5 py-3 font-mono md:px-6">
-                            {formato.numero(p.dosis)} {p.unidad}
-                          </td>
-                          <td className="px-5 py-3 font-mono md:px-6">{formato.fecha(p.fechaIndicada)}</td>
-                          <td className="px-5 py-3 font-mono md:px-6">{formato.fecha(p.fechaAplicada)}</td>
-                          <td className="px-5 py-3 md:px-6">{p.estado === 'Vencida' ? <Badge tono="clay">Vencida</Badge> : <EstadoBadge estado={p.estado} />}</td>
-                          <td className="px-5 py-3 text-ink-soft md:px-6">{p.responsable ?? '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable
+                  filas={productos}
+                  idDe={(p) => `${p.producto}-${productos.indexOf(p)}`}
+                  columnas={[
+                    {
+                      clave: 'producto',
+                      titulo: 'Producto',
+                      celda: (p) => (
+                        <>
+                          <span className="font-semibold">{p.producto}</span>
+                          <span className="block text-[12.5px] font-normal text-ink-soft">
+                            {p.tipo} · {p.origen}
+                          </span>
+                        </>
+                      ),
+                    },
+                    { clave: 'dosis', titulo: 'Dosis', celda: (p) => <span className="font-mono">{formato.numero(p.dosis)} {p.unidad}</span> },
+                    { clave: 'indicado', titulo: 'Indicado', celda: (p) => <span className="font-mono">{formato.fecha(p.fechaIndicada)}</span> },
+                    { clave: 'aplicado', titulo: 'Aplicado', celda: (p) => <span className="font-mono">{formato.fecha(p.fechaAplicada)}</span> },
+                    {
+                      clave: 'estado',
+                      titulo: 'Estado',
+                      tarjeta: 'esquina',
+                      celda: (p) => (p.estado === 'Vencida' ? <Badge tono="clay">Vencida</Badge> : <EstadoBadge estado={p.estado} />),
+                    },
+                    { clave: 'responsable', titulo: 'Responsable', celda: (p) => <span className="text-ink-soft">{p.responsable ?? '—'}</span> },
+                  ]}
+                />
               )}
             </Card>
 

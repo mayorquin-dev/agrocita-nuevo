@@ -179,6 +179,7 @@ Por defecto apuntan a `http://localhost:5173`; para otra dirección se usa la va
 | `tests/acceso.spec.ts` | Rutas protegidas, validación en vivo del login, credenciales incorrectas, menú de cada rol y bloqueo de pantallas de administración al productor |
 | `tests/planes.spec.ts` | Candados y avisos del plan Básico, el plan Empresarial con todo y las funciones de cada plan en la pantalla del SuperAdmin |
 | `recorridos/planes.recorrido.spec.ts` | Recorrido completo por cada plan con capturas (no corre en la CI porque crea datos reales): `npx playwright test -c playwright.recorrido.config.ts` |
+| `tests/celular.spec.ts` | En el celular las tablas se muestran como tarjetas y ninguna pantalla se desborda; en la computadora siguen siendo tablas |
 | `tests/flujo-completo.spec.ts` | El productor pide asistencia, el administrador programa la visita, el técnico la confirma, sube una foto, inspecciona, entrega el informe y la cierra con firma, y el productor ve el informe y descarga el PDF |
 
 ## Integración y despliegue continuos

@@ -198,11 +198,13 @@ export function EmpresasPage() {
                     {
                       clave: 'estado',
                       titulo: 'Suscripción',
+                      tarjeta: 'esquina',
                       celda: (fila) => (fila.estadoSuscripcion ? <EstadoBadge estado={fila.estadoSuscripcion} /> : '—'),
                     },
                     {
                       clave: 'acciones',
                       titulo: 'Gestionar',
+                      tarjeta: 'pie',
                       derecha: true,
                       celda: (fila) => (
                         <span className="inline-flex items-center gap-2">

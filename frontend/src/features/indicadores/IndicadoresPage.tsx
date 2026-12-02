@@ -13,6 +13,7 @@ import { EmptyState, ErrorPanel, Skeleton } from '@/shared/ui/feedback'
 import { Card, CardHeader, PageHeader, Segmented } from '@/shared/ui/layout'
 import { useToast } from '@/shared/ui/Toast'
 import { Funcionalidad } from '@/shared/auth/plan'
+import { DataTable } from '@/shared/ui/Table'
 
 interface Indicadores {
   desde: string
@@ -251,32 +252,19 @@ export function IndicadoresPage() {
             {datos.data.porTecnico.length === 0 ? (
               <p className="px-5 py-6 text-[14px] text-ink-faint md:px-6">Sin visitas en el periodo.</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-[14.5px]">
-                  <thead>
-                    <tr className="border-b border-line bg-paper/60">
-                      {['Técnico', 'Visitas', 'Completadas', 'Canceladas', 'Recetas', 'Aplicadas', 'Respuesta'].map((titulo, i) => (
-                        <th key={titulo} scope="col" className={clsx('eyebrow px-5 py-3 md:px-6', i > 0 && 'text-right')}>
-                          {titulo}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {datos.data.porTecnico.map((fila) => (
-                      <tr key={fila.tecnico.id} className="border-b border-line-soft last:border-0">
-                        <td className="px-5 py-3 font-semibold md:px-6">{fila.tecnico.nombre}</td>
-                        <td className="px-5 py-3 text-right font-mono tabular-nums md:px-6">{fila.visitas}</td>
-                        <td className="px-5 py-3 text-right font-mono tabular-nums md:px-6">{fila.completadas}</td>
-                        <td className="px-5 py-3 text-right font-mono tabular-nums md:px-6">{fila.canceladas}</td>
-                        <td className="px-5 py-3 text-right font-mono tabular-nums md:px-6">{fila.recetas}</td>
-                        <td className="px-5 py-3 text-right font-mono tabular-nums md:px-6">{fila.recetasAplicadas}</td>
-                        <td className="px-5 py-3 text-right font-mono tabular-nums md:px-6">{horas(fila.horasPromedioRespuesta)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                filas={datos.data.porTecnico}
+                idDe={(fila) => fila.tecnico.id}
+                columnas={[
+                  { clave: 'tecnico', titulo: 'Técnico', celda: (fila) => <span className="font-semibold">{fila.tecnico.nombre}</span> },
+                  { clave: 'visitas', titulo: 'Visitas', derecha: true, celda: (fila) => <span className="font-mono tabular-nums">{fila.visitas}</span> },
+                  { clave: 'completadas', titulo: 'Completadas', derecha: true, celda: (fila) => <span className="font-mono tabular-nums">{fila.completadas}</span> },
+                  { clave: 'canceladas', titulo: 'Canceladas', derecha: true, celda: (fila) => <span className="font-mono tabular-nums">{fila.canceladas}</span> },
+                  { clave: 'recetas', titulo: 'Recetas', derecha: true, celda: (fila) => <span className="font-mono tabular-nums">{fila.recetas}</span> },
+                  { clave: 'aplicadas', titulo: 'Aplicadas', derecha: true, celda: (fila) => <span className="font-mono tabular-nums">{fila.recetasAplicadas}</span> },
+                  { clave: 'respuesta', titulo: 'Respuesta', derecha: true, celda: (fila) => <span className="font-mono tabular-nums">{horas(fila.horasPromedioRespuesta)}</span> },
+                ]}
+              />
             )}
           </Card>
 

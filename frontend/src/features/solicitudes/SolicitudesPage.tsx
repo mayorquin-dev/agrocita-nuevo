@@ -178,6 +178,7 @@ function SolicitudesAdmin() {
                     {
                       clave: 'productor',
                       titulo: 'Productor y finca',
+                      tarjeta: 'titulo',
                       celda: (fila) => (
                         <>
                           <p className="font-semibold">{fila.productor.nombre}</p>
@@ -188,6 +189,7 @@ function SolicitudesAdmin() {
                     {
                       clave: 'motivo',
                       titulo: 'Motivo',
+                      anchoCompleto: true,
                       clase: 'max-w-[280px]',
                       celda: (fila) => <p className="line-clamp-2 text-ink-soft">{fila.motivo}</p>,
                     },
@@ -196,7 +198,7 @@ function SolicitudesAdmin() {
                       titulo: 'Fecha deseada',
                       celda: (fila) => <span className="font-mono text-[13px] whitespace-nowrap">{formato.fecha(fila.fechaDeseada)}</span>,
                     },
-                    { clave: 'estado', titulo: 'Estado', celda: (fila) => <EstadoBadge estado={fila.estado} /> },
+                    { clave: 'estado', titulo: 'Estado', tarjeta: 'esquina', celda: (fila) => <EstadoBadge estado={fila.estado} /> },
                   ]}
                 />
                 <Pagination pagina={datos.pagina} tamano={datos.tamano} total={datos.total} alCambiar={setPagina} />
