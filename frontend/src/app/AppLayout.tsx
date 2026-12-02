@@ -218,13 +218,21 @@ function Navegacion({ grupo, alNavegar }: { grupo: string; alNavegar?: () => voi
 
       <div className="relative m-3 rounded-2xl border border-paper/10 bg-paper/[0.05] p-3 backdrop-blur">
         <div className="flex items-center gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-ochre font-display text-[15px] font-semibold text-forest-deep shadow-[0_0_0_3px_rgb(197_240_90/0.15)]">
-            {formato.iniciales(usuario.nombre)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{usuario.nombre}</p>
-            <p className="truncate font-mono text-[10.5px] tracking-wider text-paper/55 uppercase">{NOMBRE_ROL[usuario.rol]}</p>
-          </div>
+          <NavLink
+            to={usuario.rol === 'Productor' ? '/perfil' : '/cuenta'}
+            onClick={alNavegar}
+            title="Mi cuenta y contraseña"
+            aria-label={`Mi cuenta: ${usuario.nombre}`}
+            className="-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 transition hover:bg-paper/[0.06]"
+          >
+            <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-ochre font-display text-[15px] font-semibold text-forest-deep shadow-[0_0_0_3px_rgb(197_240_90/0.15)]">
+              {formato.iniciales(usuario.nombre)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{usuario.nombre}</p>
+              <p className="truncate font-mono text-[10.5px] tracking-wider text-paper/55 uppercase">{NOMBRE_ROL[usuario.rol]}</p>
+            </div>
+          </NavLink>
           <BotonTema className="text-paper/60 hover:bg-paper/10 hover:text-ochre" />
           <button
             type="button"

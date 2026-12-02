@@ -7,6 +7,7 @@ import { QueryView } from '@/shared/ui/feedback'
 import { Card, CardHeader, Dato, PageHeader } from '@/shared/ui/layout'
 import { perfilSchema, productoresApi, productoresKeys } from './api'
 import type { Productor } from './api'
+import { CambiarContrasenaCard } from '@/features/auth/CambiarContrasena'
 
 function Formulario({ productor }: { productor: Productor }) {
   const form = useZodForm(perfilSchema, {
@@ -62,15 +63,18 @@ function Formulario({ productor }: { productor: Productor }) {
         </form>
       </Card>
 
-      <Card className="h-fit">
-        <CardHeader titulo="Identificación" numero="02" descripcion="Estos datos no se pueden cambiar desde aquí." />
-        <dl className="grid gap-5 px-5 py-5 md:px-6">
-          <Dato etiqueta="DNI" mono>
-            {productor.dni}
-          </Dato>
-          <Dato etiqueta="Correo electrónico">{productor.email}</Dato>
-        </dl>
-      </Card>
+      <div className="flex flex-col gap-6">
+        <Card className="h-fit">
+          <CardHeader titulo="Identificación" numero="02" descripcion="Estos datos no se pueden cambiar desde aquí." />
+          <dl className="grid gap-5 px-5 py-5 md:px-6">
+            <Dato etiqueta="DNI" mono>
+              {productor.dni}
+            </Dato>
+            <Dato etiqueta="Correo electrónico">{productor.email}</Dato>
+          </dl>
+        </Card>
+        <CambiarContrasenaCard numero="03" />
+      </div>
     </div>
   )
 }

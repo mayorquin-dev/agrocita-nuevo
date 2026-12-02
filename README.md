@@ -180,6 +180,7 @@ Por defecto apuntan a `http://localhost:5173`; para otra dirección se usa la va
 | `tests/planes.spec.ts` | Candados y avisos del plan Básico, el plan Empresarial con todo y las funciones de cada plan en la pantalla del SuperAdmin |
 | `recorridos/planes.recorrido.spec.ts` | Recorrido completo por cada plan con capturas (no corre en la CI porque crea datos reales): `npx playwright test -c playwright.recorrido.config.ts` |
 | `tests/celular.spec.ts` | En el celular las tablas se muestran como tarjetas y ninguna pantalla se desborda; en la computadora siguen siendo tablas |
+| `tests/cuenta.spec.ts` | Cambio de contraseña desde Mi cuenta (rechaza la actual equivocada y entra con la nueva) y en el perfil del productor |
 | `tests/flujo-completo.spec.ts` | El productor pide asistencia, el administrador programa la visita, el técnico la confirma, sube una foto, inspecciona, entrega el informe y la cierra con firma, y el productor ve el informe y descarga el PDF |
 
 ## Integración y despliegue continuos

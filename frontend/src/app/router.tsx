@@ -42,6 +42,9 @@ export const router = createBrowserRouter([
           {
             element: <AppLayout />,
             children: [
+              soloPara(['SuperAdmin', 'AdminEmpresa', 'Tecnico'], [
+                { path: '/cuenta', lazy: () => import('@/features/auth/CuentaPage').then((m) => ({ Component: m.CuentaPage })) },
+              ]),
               soloPara(['SuperAdmin'], [
                 { path: '/empresas', lazy: () => import('@/features/admin/EmpresasPage').then((m) => ({ Component: m.EmpresasPage })) },
                 { path: '/planes', lazy: () => import('@/features/admin/PlanesPage').then((m) => ({ Component: m.PlanesPage })) },

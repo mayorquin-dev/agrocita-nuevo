@@ -26,3 +26,20 @@ export const registroSchema = z.object({
 })
 
 export type RegistroValues = z.infer<typeof registroSchema>
+
+export const cambiarContrasenaSchema = z
+  .object({
+    passwordActual: z.string({ error: 'Escribe tu contraseña actual.' }).min(1, 'Escribe tu contraseña actual.'),
+    passwordNueva: reglas.password(),
+    confirmacion: z.string({ error: 'Repite la contraseña nueva.' }).min(1, 'Repite la contraseña nueva.'),
+  })
+  .refine((v) => v.passwordNueva !== v.passwordActual, {
+    path: ['passwordNueva'],
+    message: 'La contraseña nueva debe ser distinta de la actual.',
+  })
+  .refine((v) => v.confirmacion === v.passwordNueva, {
+    path: ['confirmacion'],
+    message: 'Las contraseñas no coinciden.',
+  })
+
+export type CambiarContrasenaValues = z.infer<typeof cambiarContrasenaSchema>

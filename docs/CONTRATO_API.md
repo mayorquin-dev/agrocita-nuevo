@@ -47,6 +47,7 @@ Ejemplo de error de validación (400):
 | POST | /api/auth/registro-productor | Público | RegistroProductorDto → AuthResponseDto (201) | HU-01 |
 | POST | /api/auth/login | Público | LoginDto → AuthResponseDto | HU-01 |
 | GET | /api/auth/me | Autenticado | — → UsuarioActualDto | HU-01 |
+| POST | /api/auth/cambiar-contrasena | Autenticado | CambiarContrasenaDto → 204 | HU-01 |
 | GET | /api/productores/me | Productor | — → ProductorDto | HU-02 |
 | PUT | /api/productores/me | Productor | ActualizarProductorDto → ProductorDto | HU-02 |
 | GET | /api/fincas | Productor | — → FincaDto[] | HU-02 |
@@ -208,6 +209,7 @@ Endpoints agregados con las evidencias de campo, la firma, las recetas, el inven
 | DTO | Campos |
 |---|---|
 | AuthResponseDto | token, expiraEn, usuario: UsuarioActualDto |
+| CambiarContrasenaDto | passwordActual (debe coincidir con la actual), passwordNueva (mínimo 8 caracteres, una mayúscula y un número, distinta de la actual) |
 | UsuarioActualDto | id, nombre, email, rol, empresaId, empresaNombre, plan, funciones (nombres de las funciones del plan; `null` para el SuperAdmin) |
 | ProductorDto | id, nombre, apellido, dni, telefono, direccion, email |
 | ProductorResumenDto | id, nombreCompleto, dni, telefono, cantidadFincas |
